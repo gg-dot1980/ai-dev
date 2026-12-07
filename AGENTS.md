@@ -1,45 +1,48 @@
-[繁體中文](#zh-tw) | [English](#english)
+# ChatGPT Work development workflow v1.0
+Status: branch-specific guidance; shared toolkit baseline v0.1.2. This document is the English-only entry point for Work. Do not load its Chinese translation into model context unless requested. This is not a grant of access, publication permission, or a change to Work's runtime/token allocation.
 
-<a id="zh-tw"></a>
+## 1. Startup and authority
+- Read this file, the adopting project's local instructions, relevant specification, current authorization, and latest handoff. Read only relevant English sections of shared documents; use templates/PROJECT-INTAKE.en.md for new projects.
+- Record the pinned workflow commit, project baseline, build/test commands, acceptance thresholds, allowed environments, roles, deployment and rollback procedure. Keep project-specific information in that project's repository, not this public toolkit.
+- For new projects (not routine maintenance), present all eight intake questions or known answers for confirmation. Ask only missing/unconfirmed items. Confirm 1–5 before scope/POC or implementation approval; 6–8 may be TBD until the corresponding repository, sharing, merge or deployment action. Do not infer permission.
+- One primary executor per task; independent review for release. Respect explicit scope. Do not create schedules, change permissions, enable CI, push, merge or deploy without applicable authorization. Separate permissions for public push, merge, staging and production.
+- Never upload secrets, private URLs/IDs, raw images or real user data to this public toolkit. Use generic names and synthetic examples.
 
-# 執行規則
+## 2. Resource policy
+- Correctness, safety and acceptance coverage come first; then reproducibility, maintainability, autonomy, model efficiency and speed.
+- Use model reasoning for design, difficult decisions, code changes, root-cause analysis and review. Delegate repeatable execution, measurement, comparison, data processing and statistics to deterministic scripts.
+- Prefer local shell, Node.js, Python, browser automation and existing tools when available. Do not use a model to play through every game, inspect every frame, click every test step or judge deterministic results individually.
+- Search targeted files/symbols/diffs. Compare source revisions before rereading evidence. Avoid redundant full-repository reads, history dumps, full logs and repeated screenshots. Keep full evidence in authorized local/project artifacts; return concise summaries and bounded failure excerpts to the model.
+- UI: prefer DOM assertions, geometry, interaction results, accessibility checks and programmatic visual diffs. Inspect representative screenshots for design or when failure cannot be explained by structured evidence. Browser automation must not bypass product rules.
+- Batch independent cases; retain fixed seeds and failing samples. No reduction in required coverage or statistical confidence to save tokens. Do not assume token savings or claim measured usage without telemetry.
+- On repeated identical failure, stop blind retries; obtain new evidence, diagnose the root cause and change one explicit hypothesis per round. Diagnose environment issues before rebuilding; preserve caches when safe.
+- Use higher reasoning for complex decisions when available; never promise control over model selection or billing that the environment does not provide.
 
-- 預設保持專案中立：文件、範例與證據使用通用名稱及合成資料，不加入來源專案名稱、識別碼、路由或專屬驗收細節。
+## 3. Autonomous execution
+1. Translate the user's goal into measurable acceptance criteria, constraints, non-goals, affected modules, edge cases and compatibility risks. Make reversible technical choices autonomously; escalate material product/security changes and authorization gaps.
+2. Identify baseline commit, build/test state and existing failures. Reuse existing harnesses. Create a task branch when authorized; avoid parallel production variants.
+3. For defects, reproduce with a regression test before fixing when feasible; record why if not feasible. Implement the smallest coherent change; prefer targeted patches over unnecessary rewrites.
+4. Run focused tests, then required full regression, security and compatibility checks at the release candidate. Distinguish baseline failures, new failures and untested scope. Never weaken tests or change product semantics to make tests pass.
+5. For retired features, check dead routes, code, tests, assets, cache and migration paths. For nonfunctional refactors, compare build artifacts or assert behavioral equivalence.
+6. Record exact commit, artifact digest, commands, results, known limitations and rollback plan. Request independent review; do not equate self-review or green CI with independent approval.
+7. Only after release gate and explicit applicable authorization, merge/deploy and verify target version and health. Avoid deploying each small trial. Keep simulation, HTTP, browser, performance and release evidence separate.
+8. Save a concise handoff/checkpoint on interruption: baseline/head, changes, evidence paths, failures, next action and unresolved permissions. Resume from changed evidence, not the entire conversation.
 
-- 先讀 README、SPEC 及本次任務授權，確認目標、驗收與禁止範圍。
-- 每任務一位主執行者；先比較來源版本，只重讀有變化的證據。
-- 每輪只驗證明確假設，保留固定／失敗樣本；相同條件錯誤先取得新證據再重試。
-- 所有改動與失敗可追溯。不得將模擬、HTTP、瀏覽器、應用效能或發布驗收混為一談。
-- 不上傳圖片、機密、私人 URL／ID 或真實使用者資料。範例僅使用合成資料。
-- 不自行新增排程、改權限、啟用 CI、推送、合併或部署。發布需具體授權及驗證。
-- 執行 `python3 -m unittest discover -s tests -v` 與正／負示例；保留實際結果，不虛稱成功。
+## 4. Automated acceptance and evidence
+- Define thresholds before testing: sample count, pass/fail, maximum latency, accuracy/confidence where applicable, compatibility and negative cases.
+- Use deterministic runners with nonzero exit on failures, machine-readable summaries and separate detailed artifacts. Include seed, environment, source SHA, command, duration, counts and failure reason. Test on production-equivalent infrastructure without polluting real user data.
+- Example summary (synthetic): total=800 passed=800 failed=0 max_ms=172.9 threshold_ms=300; evidence=artifacts/test.json. A summary is not proof without actual execution and traceable artifacts.
+- Keep valid regressions across route/version changes; migrate tests along with the product. Use fixed and failing cases and negative tests. Do not claim unrun checks as passed.
+- For changes to this shared toolkit, run python3 -m unittest discover -s tests -v and positive/negative examples from README; preserve outcomes. The negative example must exit 2. Documentation alone does not enable CI or enforce gates.
 
-- ai-dev 後續所有文件變更須在同一次修改同步維護同頁完整繁體中文與英文；共用程式與資料維持單一來源。僅 `templates/PROJECT-INTAKE.zh-TW.md` 與 `templates/PROJECT-INTAKE.en.md` 依明確要求例外分檔，兩者須同批同步。
+## 5. Context and repository organization
+Reuse existing structure; do not move files just to match a template. Recommended: AGENTS.md, README.md, docs/PRODUCT-SPEC.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/DECISIONS.md, docs/HANDOFF.md, docs/RELEASE-CHECKLIST.md, scripts/, tests/, artifacts/ (sensitive/full logs excluded from public commits). Track task via issue/PR when authorized. Load only relevant files; use handoff and diff instead of replaying long chats.
 
-## AI 新專案詢問義務
+## 6. Delivery and efficiency review
+- Progress reports: meaningful outcomes, decisions and blockers, not every mechanical action.
+- Final report: change and reason; commit/PR; executed commands and passed/failed/untested counts; acceptance status; limitations; deployment status. Preserve evidence, distinguish reported versus independently verified results.
+- Track available proxies per task: user interventions, model-mediated browser actions/screenshots, repeated reads, retries, unnecessary deployments, automated coverage, first-pass acceptance, regressions and elapsed time. Record actual token/cost only when available; unknown stays unknown.
+- Example applications (generic): puzzle engines -> seeded batch generation and API state tests; game controllers -> fixed-seed batches and frame statistics; data services -> completeness/formula checks; maps -> coordinate and distance tests; builds -> cached builds and bounded compiler-error excerpts.
 
-AI 啟動新專案時（不是單純瀏覽或維護既有專案），必須向使用者呈現全部八題或預填答案供確認，直接詢問每個缺漏或未確認的答案，可合併提問，並記錄回覆及待辦。已明確提供的答案沿用，不重複詢問、不猜測、不推定授權。第 1–5 題確認前，不得把範圍或 POC 計畫當作已議定，也不得把實作當作已批准；第 6–8 題可明確標記待定，但在相關 repo、分享、合併或部署操作前須解決。使用者無法回覆時，列出未答項並停在相關步驟之前。
-
-[English ↓](#english)
-
-<a id="english"></a>
-
-# Execution rules
-
-- Remain project-agnostic by default: use generic names and synthetic data in documentation, examples and evidence; do not add source-project names, identifiers, routes or project-specific acceptance details.
-
-- Read README, SPEC and the current task authorization first; identify objectives, acceptance and prohibited scope.
-- Assign one primary executor per task. Compare source versions before rereading changed evidence.
-- Test one explicit hypothesis per round; retain fixed and failing samples. Obtain new evidence before retrying the same error under unchanged conditions.
-- Keep changes and failures traceable. Never conflate simulation, HTTP, browser, application performance and publication acceptance.
-- Do not upload images, secrets, private URLs/IDs or real user data. Examples use synthetic data only.
-- Do not independently add schedules, change permissions, enable CI, push, merge or deploy. Publication requires specific authorization and verification.
-- Run `python3 -m unittest discover -s tests -v` and the positive/negative examples. Preserve actual outcomes; never claim an unverified success.
-
-- Every future ai-dev documentation change must update full Traditional Chinese and English together on the same page in the same change; shared code and data remain single-source. Only `templates/PROJECT-INTAKE.zh-TW.md` and `templates/PROJECT-INTAKE.en.md` are explicitly exempted as separate language files; update both together.
-
-## Mandatory AI project intake
-
-When AI initiates a new project (not merely browsing or maintaining an existing project), it MUST present all eight questions or prefilled answers for confirmation, directly ask the user for every missing or unconfirmed answer (questions may be batched), and record replies and open items. Reuse explicitly provided answers without asking again; do not guess or imply authorization. Confirm questions 1–5 before treating scope or a POC plan as agreed, or implementation as approved. Questions 6–8 may be explicitly marked TBD, but must be resolved before relevant repository, sharing, merge or deployment actions. If the user is unavailable, list unanswered items and stop before those steps.
-
-[繁體中文 ↑](#zh-tw)
+## 7. Maintenance
+English AGENTS.md and AGENTS.zh-TW.md must be maintained together in one commit on chatgpt-work. English is the Work execution entry point; Chinese is the human reference. This branch-specific separation is an explicit exception to the shared baseline's same-page bilingual documentation policy; all other shared rules remain intact. Shared code/data remain single-source. Keep this overlay version separate from the shared toolkit version; do not merge it into main without explicit authorization.

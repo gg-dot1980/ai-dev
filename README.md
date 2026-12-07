@@ -1,3 +1,5 @@
+> **ChatGPT Work branch / 專用分支**: Read [AGENTS.md](AGENTS.md) only for the English execution overlay v1.0; [繁體中文參考](AGENTS.zh-TW.md). Shared toolkit baseline remains v0.1.2. No CI, merge or deployment permission is implied.
+
 [繁體中文](#zh-tw) | [English](#english)
 
 <a id="zh-tw"></a>
@@ -8,7 +10,7 @@
 
 ## 新專案啟動表
 
-複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。僅這兩份表格依明確要求分語言存放，其餘文件仍採同頁雙語。
+複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。僅這兩份表格依明確要求分語言存放，其餘共用文件仍採同頁雙語；chatgpt-work 分支的專用規範另依使用者授權分檔。
 
 ## 零相依套件示例
 
@@ -73,7 +75,7 @@ This v0.1.2 proof of concept is authorized for public publication. Publishing th
 
 ## New project kickoff form
 
-Copy a blank form: [Traditional Chinese](templates/PROJECT-INTAKE.zh-TW.md) / [English](templates/PROJECT-INTAKE.en.md). The first five fields suffice for a draft; confirm the rest before relevant actions. Reuse known information, omit secrets and do not infer publication rights from a completed form. Only these two forms are explicitly separated by language; other documentation remains bilingual on the same page.
+Copy a blank form: [Traditional Chinese](templates/PROJECT-INTAKE.zh-TW.md) / [English](templates/PROJECT-INTAKE.en.md). The first five fields suffice for a draft; confirm the rest before relevant actions. Reuse known information, omit secrets and do not infer publication rights from a completed form. These forms are separated by language; other shared documentation remains bilingual on the same page. The chatgpt-work branch has a separate authorized language split for its execution overlay.
 
 ## Dependency-free example
 
