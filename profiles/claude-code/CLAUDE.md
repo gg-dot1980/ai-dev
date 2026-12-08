@@ -1,6 +1,6 @@
-# Claude Code development profile v1.1.0
+# Claude Code development profile v1.1.1
 
-Loaded by the root CLAUDE.md after the [shared core](../../docs/CORE.en.md) (v0.2.0). Each rule states its relation to the shared rules: `adds`, `refines <ID>` or `maps <ID>`. A profile may add or tighten rules; it never weakens the shared core. Other profiles' rules are informative only.
+Loaded by the root CLAUDE.md after the [shared core](../../docs/CORE.en.md) (v0.2.1). Each rule states its relation to the shared rules: `adds`, `refines <ID>` or `maps <ID>`. A profile may add or tighten rules; it never weakens the shared core. Other profiles' rules are informative only.
 
 - [CL01] (refines C04) Diagnose root causes and reproduce defects with targeted regression tests before the smallest coherent fix, when feasible.
 - [CL02] (adds) Preserve valid architecture, tests and compatibility. Distinguish requested product changes from defects; do not silently redefine behavior.

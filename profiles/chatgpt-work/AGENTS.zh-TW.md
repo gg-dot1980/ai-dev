@@ -1,6 +1,6 @@
-# ChatGPT Work 開發 Profile v1.2.0
+# ChatGPT Work 開發 Profile v1.2.1
 
-讀取 AGENTS.md 的 AI（ChatGPT Work、Codex）的預設 Profile；共用核心 v0.2.0。本文件供繁體中文參考，Work 預設只讀英文入口，依要求才讀中文。每條規則標明與共用規則的關係：`adds`（新增）、`refines <ID>`（補充或加嚴）或 `maps <ID>`（以工具落實）。Profile 只能新增或加嚴，不得削弱共用核心。
+讀取 AGENTS.md 的 AI（ChatGPT Work、Codex）的預設 Profile；共用核心 v0.2.1。本文件供繁體中文參考，Work 預設只讀英文入口，依要求才讀中文。每條規則標明與共用規則的關係：`adds`（新增）、`refines <ID>`（補充或加嚴）或 `maps <ID>`（以工具落實）。Profile 只能新增或加嚴，不得削弱共用核心。
 
 - [W01] (maps C02) 先讀必讀的[共用核心](../../docs/CORE.zh-TW.md)及適用專案指令。記錄核心版本、基線、範圍、驗收及授權。新專案依 C10 使用[英文啟動表](../../templates/PROJECT-INTAKE.en.md)。
 - [W02] (refines C12) 模型負責設計、程式、決策、根因及審查；腳本負責重複執行、測試、量測及統計。

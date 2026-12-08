@@ -1,9 +1,9 @@
 {
   "id": "chatgpt-work",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "entry": "AGENTS.md",
   "human_reference": "AGENTS.zh-TW.md",
-  "core_version": "0.2.0",
+  "core_version": "0.2.1",
   "default_language": "en",
   "cross_profile_access": "on-demand",
   "guides": [

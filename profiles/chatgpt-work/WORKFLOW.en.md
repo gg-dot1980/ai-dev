@@ -26,7 +26,7 @@ Read relevant sections when the task requires detail. Testing is in ../../docs/T
 - [D03.04] Run focused tests, then required full regression, security and compatibility checks at the release candidate. Distinguish baseline failures, new failures and untested scope. Never weaken tests or change product semantics to make tests pass.
 - [D03.05] For retired features, check dead routes, code, tests, assets, cache and migration paths. For nonfunctional refactors, compare build artifacts or assert behavioral equivalence.
 - [D03.06] Record exact commit, artifact digest, commands, results, known limitations and rollback plan. Request independent review; do not equate self-review or green CI with independent approval.
-- [D03.07] After release gate and explicit authorization, prepare the PR for owner merge; deployment is a separate authorized task with version and health verification. Avoid deploying each small trial. Keep simulation, HTTP, browser, performance and release evidence separate.
+- [D03.07] After release gate and explicit authorization, prepare the PR for owner merge or an explicitly user-authorized AI merge under C11 and R05; deployment is a separate authorized task with version and health verification. Avoid deploying each small trial. Keep simulation, HTTP, browser, performance and release evidence separate.
 - [D03.08] Save a concise handoff/checkpoint on interruption: baseline/head, changes, evidence paths, failures, next action and unresolved permissions. Resume from changed evidence, not the entire conversation.
 
 ## [D05] Context and repository organization
@@ -39,4 +39,4 @@ Read relevant sections when the task requires detail. Testing is in ../../docs/T
 - [D06.04] Example applications (generic): puzzle engines -> seeded batch generation and API state tests; game controllers -> fixed-seed batches and frame statistics; data services -> completeness/formula checks; maps -> coordinate and distance tests; builds -> cached builds and bounded compiler-error excerpts.
 
 ## [D07] Maintenance
-- [D07.01] Maintain paired profile documents together with stable IDs and independent semantic review. English is the execution entry, Chinese the human reference. Keep profile versions independent. All official guidance belongs on main through owner-approved PRs; AI must not merge or directly update formal branches.
+- [D07.01] Maintain paired profile documents together with stable IDs and independent semantic review. English is the execution entry, Chinese the human reference. Keep profile versions independent. All official guidance belongs on main through owner-approved PRs; AI may merge only a specifically authorized PR under C11 and R05; never directly update formal branches.

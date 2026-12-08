@@ -4,6 +4,11 @@
 
 # 變更紀錄
 
+## 0.2.1 — 明確授權合併
+
+- C11、A05、R01、R05 及各 Profile 同步：擁有者可明確授權 AI 合併指定 PR；須核對確切候選、驗收、獨立審查及平台保護。禁止直接推送正式分支、force-push、刪除分支及推定授權的規則不變。
+- 核心版本升至 0.2.1，Work 1.2.1、Claude 1.1.1。新候選證據須重新生成；先前 33 項通過僅適用舊候選。
+
 ## 0.2.0 — 整合 PR #4 與 PR #5
 
 - 以 PR #5 的 profiles／PR-only 結構為基礎，整合 PR #4 的做法：根目錄新增 `CLAUDE.md`，以 `@` 自動引入核心與 Claude Profile；新增 `profiles/COMPARISON.md`。
@@ -64,6 +69,11 @@
 <a id="english"></a>
 
 # Changelog
+
+## 0.2.1 — Explicitly authorized PR merges
+
+- Synchronize C11, A05, R01, R05 and profiles: the owner may explicitly authorize AI to merge a specific PR after exact-candidate, acceptance, independent-review and platform checks. Direct formal-branch pushes, force-pushes, branch deletions and implied authorization remain prohibited.
+- Core 0.2.1, Work 1.2.1 and Claude 1.1.1. Regenerate candidate evidence; prior 33 passing tests apply only to the earlier candidate.
 
 ## 0.2.0 — integrate PR #4 and PR #5
 

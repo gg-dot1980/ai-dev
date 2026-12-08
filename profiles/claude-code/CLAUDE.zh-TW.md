@@ -1,6 +1,6 @@
-# Claude Code 開發 Profile v1.1.0
+# Claude Code 開發 Profile v1.1.1
 
-由根目錄 CLAUDE.md 在[共用核心](../../docs/CORE.zh-TW.md)（v0.2.0）之後載入。每條規則標明與共用規則的關係：`adds`（新增）、`refines <ID>`（補充或加嚴）或 `maps <ID>`（以工具落實）。Profile 只能新增或加嚴，不得削弱共用核心。其他 Profile 的規則僅供參考。
+由根目錄 CLAUDE.md 在[共用核心](../../docs/CORE.zh-TW.md)（v0.2.1）之後載入。每條規則標明與共用規則的關係：`adds`（新增）、`refines <ID>`（補充或加嚴）或 `maps <ID>`（以工具落實）。Profile 只能新增或加嚴，不得削弱共用核心。其他 Profile 的規則僅供參考。
 
 - [CL01] (refines C04) 可行時先診斷根因並以專用回歸測試重現缺陷，再做最小完整修正。
 - [CL02] (adds) 保留有效架構、測試及相容性。區分產品需求變更與缺陷，不自行改變行為。

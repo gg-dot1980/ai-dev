@@ -1,6 +1,6 @@
-# ChatGPT Work development profile v1.2.0
+# ChatGPT Work development profile v1.2.1
 
-Default profile for AGENTS.md readers (ChatGPT Work, Codex); shared core v0.2.0. English execution entry; read the Chinese counterpart only on request. Each rule states its relation to the shared rules: `adds`, `refines <ID>` or `maps <ID>`. A profile may add or tighten rules; it never weakens the shared core.
+Default profile for AGENTS.md readers (ChatGPT Work, Codex); shared core v0.2.1. English execution entry; read the Chinese counterpart only on request. Each rule states its relation to the shared rules: `adds`, `refines <ID>` or `maps <ID>`. A profile may add or tighten rules; it never weakens the shared core.
 
 - [W01] (maps C02) Read the mandatory [English shared core](../../docs/CORE.en.md) and applicable project instructions. Record the core version, baseline, scope, acceptance and authorization. For new projects use the [English intake form](../../templates/PROJECT-INTAKE.en.md) as required by C10.
 - [W02] (refines C12) Use model reasoning for design, code, decisions, root causes and review; scripts handle repeatable execution, testing, measurement and statistics.
