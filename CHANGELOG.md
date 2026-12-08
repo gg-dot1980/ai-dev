@@ -4,6 +4,42 @@
 
 # 變更紀錄
 
+## 0.2.1 — 明確授權合併
+
+- C11、A05、R01、R05 及各 Profile 同步：擁有者可明確授權 AI 合併指定 PR；須核對確切候選、驗收、獨立審查及平台保護。禁止直接推送正式分支、force-push、刪除分支及推定授權的規則不變。
+- 核心版本升至 0.2.1，Work 1.2.1、Claude 1.1.1。新候選證據須重新生成；先前 33 項通過僅適用舊候選。
+
+## 0.2.0 — 整合 PR #4 與 PR #5
+
+- 以 PR #5 的 profiles／PR-only 結構為基礎，整合 PR #4 的做法：根目錄新增 `CLAUDE.md`，以 `@` 自動引入核心與 Claude Profile；新增 `profiles/COMPARISON.md`。
+- `AGENTS.md` 讀者（ChatGPT Work、Codex）預設套用 chatgpt-work Profile。
+- 每條 Profile 規則標記 `adds`／`refines <ID>`／`maps <ID>`，並以測試檢查引用的共用規則存在；刪除與 C12 重複的文字。Claude Profile 1.1.0 新增 CL10–CL12。
+- 核心 v0.2.0：C11 註明細化 C07；核心版本與工具包 VERSION 脫鉤；`CORE-SOURCE.json` 固定核心規則正規化摘要，恢復離線防偏離測試。
+- 修正 chatgpt-work 中文 Profile 失效連結；所有 Markdown 相對連結經檢查。
+
+## 0.1.5 — 多 AI 框架候選
+
+- 共用核心單一來源、獨立 Work 1.1.1 與 Claude 1.0.0 Profile、語言分檔、Registry 與跨 AI 學習。
+- 所有 AI 採 PR-only，禁止直接推送正式分支及自行合併；僅獲授權任務分支準備 Draft PR，擁有者合併。
+- 保留既有驗收程式與測試，調整 Profile 結構測試及發布清單；新候選證據待執行，未宣稱通過。
+
+## 0.1.4 — 2026-12-08 (Work 分支候選)
+
+- 雙次候選摘要一致、預期測試計數、零跳過完整測試與封存證據改為強制 gate；新增 --check 及結構化計數。
+- 使用明確發布白名單與 Git 追蹤清單核對，拒絕不安全路徑、symlink 及未批准檔案；不掃描未追蹤資料。
+- 證據新增 source_commit 與 source_matches_commit（資訊性來源追溯）；CORE-SOURCE.json 固定兩語核心規則正規化摘要，並以離線測試核對快照未偏離上游；README 區分 Work 分支版本與固定共用核心版本；提交於確切候選重跑產生的通過證據。
+- Work overlay v1.1：精簡英文入口、固定上游核心、依需要讀工作流／測試／發布文件；中英文 Rule ID 結構測試不等於語意審查。
+- 本機隔離程式／合成文件測試 28/28 通過；該 Work 候選後由 PR #3 補足完整 checkout 驗證。禁止以待執行資料當作通過證據。未合併、未部署、未設定 CI。
+
+## 0.1.3 — 2026-12-08
+
+- 修正：`verify()` 遇到非物件 JSON（如 `[1]`、`null`）原本拋出 `AttributeError`，現改為 `ValueError`，維持 fail-closed 例外型別。
+- 修正：`run_example.py` 不再以 `assert` 判斷結果，`python -O` 下仍會檢查基線與回復。
+- 新增 `scripts/refresh_evidence.py`，於兩個乾淨副本實際執行測試與正負示例後重新產生 `evidence/validation.json` 與 `evidence/manifest.json`；`project_specific_content_hits` 因無可重跑的檢查方法而移除。
+- 新增 `tests/test_hardening.py`：非物件 JSON、無效 JSON、錯誤摘要格式、示例 exit code（含 `-O`）、manifest 與檔案一致、中英 overlay 章節與條列數一致。
+- 補登 chatgpt-work overlay v1.0（41c79cc）：該 commit 新增 `AGENTS.zh-TW.md` 並改寫 `AGENTS.md`／`README.md`，但未更新證據；本版重新產生。
+- 測試由 9 增至 17；未實際部署、未設定外部 CI、未經獨立審查。
+
 ## 0.1.2 — 2026-11-19
 
 - 新增繁中與英文空白啟動表，兩語 README 均提供入口；八個欄位對等，不預填使用者資料。僅表格採分語言例外，未改程式或權限。
@@ -33,6 +69,42 @@
 <a id="english"></a>
 
 # Changelog
+
+## 0.2.1 — Explicitly authorized PR merges
+
+- Synchronize C11, A05, R01, R05 and profiles: the owner may explicitly authorize AI to merge a specific PR after exact-candidate, acceptance, independent-review and platform checks. Direct formal-branch pushes, force-pushes, branch deletions and implied authorization remain prohibited.
+- Core 0.2.1, Work 1.2.1 and Claude 1.1.1. Regenerate candidate evidence; prior 33 passing tests apply only to the earlier candidate.
+
+## 0.2.0 — integrate PR #4 and PR #5
+
+- Build on PR #5's profiles/PR-only structure with PR #4's approach: a root `CLAUDE.md` imports the core and Claude profile with `@`; add `profiles/COMPARISON.md`.
+- `AGENTS.md` readers (ChatGPT Work, Codex) apply the chatgpt-work profile by default.
+- Every profile rule is tagged `adds`/`refines <ID>`/`maps <ID>`, and tests check referenced shared rules exist; text duplicated by C12 removed. Claude profile 1.1.0 adds CL10–CL12.
+- Core v0.2.0: C11 marked as refining C07; core version decoupled from toolkit VERSION; `CORE-SOURCE.json` pins normalized core-rule digests, restoring the offline drift test.
+- Fix the broken link in the chatgpt-work Chinese profile; all Markdown relative links checked.
+
+## 0.1.5 — multi-AI framework candidate
+
+- Canonical core, separate Work 1.1.1 and Claude 1.0.0 profiles, paired languages, registry and cross-AI learning.
+- All AI use PR-only: no direct formal-branch pushes or AI merges; authorized task branches prepare Draft PRs, owner merges.
+- Preserve existing evidence runner and regressions; adapt profile structure tests and release inventory. Exact candidate evidence pending; no pass claimed.
+
+## 0.1.4 — 2026-12-08 (Work branch candidate)
+
+- Require equal candidate digests, expected test counts, a no-skip full suite and sealed evidence; add --check and structured counts.
+- Use an explicit release allowlist and Git index reconciliation. Reject unsafe paths, symlinks and unapproved files; never scan untracked data.
+- Evidence records source_commit and source_matches_commit (informational provenance). CORE-SOURCE.json pins normalized digests of both core-rule snapshots, checked offline by a test. README distinguishes the Work-branch version from the pinned shared core. Commit passing evidence regenerated on the exact candidate.
+- Work overlay v1.1: compact English entry, pinned upstream core and on-demand workflow/testing/release guides; matching rule IDs check structure, not translation semantics.
+- Local executable/synthetic-document fixture passed 28/28 tests; the Work candidate subsequently received full checkout verification in PR #3. Pending evidence cannot pass. No merge, deployment or CI configuration.
+
+## 0.1.3 — 2026-12-08
+
+- Fix: `verify()` raised `AttributeError` for non-object JSON (e.g. `[1]`, `null`); it now raises `ValueError`, keeping the fail-closed exception type.
+- Fix: `run_example.py` no longer uses `assert` for outcome checks, so baseline and rollback checks still run under `python -O`.
+- Add `scripts/refresh_evidence.py`, which runs tests and positive/negative examples in two clean copies and regenerates `evidence/validation.json` and `evidence/manifest.json`. `project_specific_content_hits` was dropped because no rerunnable check produced it.
+- Add `tests/test_hardening.py`: non-object JSON, invalid JSON, malformed digests, example exit codes (including `-O`), manifest/file consistency and English/Chinese overlay section and bullet parity.
+- Record chatgpt-work overlay v1.0 (41c79cc), which added `AGENTS.zh-TW.md` and rewrote `AGENTS.md`/`README.md` without refreshing evidence; this release regenerates it.
+- Tests increase from 9 to 17. No real deployment, external CI or independent review.
 
 ## 0.1.2 — 2026-11-19
 

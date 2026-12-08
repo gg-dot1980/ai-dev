@@ -1,12 +1,21 @@
 {
   "scope": "synthetic-local-only",
-  "version": "0.1.2",
-  "patch": "blank-project-intake-forms",
-  "python_version": "3.12.14",
+  "version": "0.2.1",
+  "generated_by": "scripts/refresh_evidence.py",
+  "python_version": "3.13.18",
   "clean_runs": [
     {
       "clean_run": 1,
-      "unit_tests_passed": 9,
+      "unit_tests": {
+        "exit": 0,
+        "errors": 0,
+        "expected_failures": 0,
+        "failures": 0,
+        "passed": 32,
+        "ran": 33,
+        "skipped": 1,
+        "unexpected_successes": 0
+      },
       "positive_exit": 0,
       "corrupt_negative_exit": 2,
       "report": {
@@ -20,11 +29,21 @@
         "browser_e2e": "not_run",
         "independent_review_gate": "not_configured",
         "publication_authorized": false
-      }
+      },
+      "candidate_sha256": "91b831aec4d88ec160680ed594798a59de25af0cd93e3ad4de08bc3aac3d30ab"
     },
     {
       "clean_run": 2,
-      "unit_tests_passed": 9,
+      "unit_tests": {
+        "exit": 0,
+        "errors": 0,
+        "expected_failures": 0,
+        "failures": 0,
+        "passed": 32,
+        "ran": 33,
+        "skipped": 1,
+        "unexpected_successes": 0
+      },
       "positive_exit": 0,
       "corrupt_negative_exit": 2,
       "report": {
@@ -38,19 +57,27 @@
         "browser_e2e": "not_run",
         "independent_review_gate": "not_configured",
         "publication_authorized": false
-      }
+      },
+      "candidate_sha256": "91b831aec4d88ec160680ed594798a59de25af0cd93e3ad4de08bc3aac3d30ab"
     }
   ],
   "candidate_builds_equal": true,
   "candidate_sha256": "91b831aec4d88ec160680ed594798a59de25af0cd93e3ad4de08bc3aac3d30ab",
+  "source_files_sha256": "88214a7330e8a13db2805159185d4d5f81c0ae2d9141880495bc23adbd06584c",
+  "source_commit": "b7eb7265d975165e7fe528a5f240db9b5dd61dc9",
+  "source_matches_commit": true,
+  "all_checks_passed": true,
   "real_deployment": false,
   "external_ci": "not_configured",
   "independent_review": "not_performed",
-  "documentation_pages": 11,
-  "project_specific_content_hits": 0,
-  "bilingual_pages": 9,
-  "separate_language_forms": 2,
-  "intake_fields_per_language": 8,
-  "blank_response_cells": true,
-  "mandatory_ai_intake_rule_checked": true
+  "post_manifest_full_suite": {
+    "exit": 0,
+    "errors": 0,
+    "expected_failures": 0,
+    "failures": 0,
+    "passed": 33,
+    "ran": 33,
+    "skipped": 0,
+    "unexpected_successes": 0
+  }
 }

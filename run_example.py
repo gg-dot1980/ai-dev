@@ -23,13 +23,15 @@ def main():
         try:
             adapter.deploy(candidate + b"corrupt", digest(candidate), authorized=True)
         except ValueError:
-            assert adapter.active == baseline
+            if adapter.active != baseline:
+                raise SystemExit("FAIL: baseline changed after rejected candidate")
             print("EXPECTED REJECTION: corrupted artifact; baseline unchanged")
             return 2
-        raise AssertionError("corruption was accepted")
+        raise SystemExit("FAIL: corruption was accepted")
     adapter.deploy(candidate, digest(candidate), authorized=True)
     adapter.rollback(authorized=True)
-    assert adapter.active == baseline
+    if adapter.active != baseline:
+        raise SystemExit("FAIL: rollback did not restore baseline")
     report = {"schema": 1, "scope": "synthetic-local-only", "state": "SIMULATED_ROLLBACK_VERIFIED",
               "baseline_sha256": digest(baseline), "candidate_sha256": digest(candidate),
               "rollback_equal": True, "real_deployment": False, "browser_e2e": "not_run",

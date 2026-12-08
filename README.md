@@ -2,31 +2,39 @@
 
 <a id="zh-tw"></a>
 
-# AI 開發工作流 v0.1.2 POC
+# AI 開發工作流 v0.2.1 POC
 
-這是已獲准公開的 v0.1.2 概念驗證（POC）。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
+這是提出公開 Draft PR 審查的 v0.2.1 候選概念驗證（POC），尚未核准合併或發布。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
 
 ## 新專案啟動表
 
-複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。僅這兩份表格依明確要求分語言存放，其餘文件仍採同頁雙語。
+複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。執行指引與表格可依語言分檔，其他共用頁維持雙語。
 
 ## 零相依套件示例
 
-需要 Python 3.10+，只使用標準函式庫，沒有網路、憑證或真實部署。
+需要 Python 3.10+，Python 程式只使用標準函式庫；Git checkout 額外使用本機 git 核對追蹤清單。沒有網路、憑證或真實部署。
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 scripts/refresh_evidence.py
+python3 scripts/refresh_evidence.py --check
+python3 -m scripts.run_tests
 python3 run_example.py --out /tmp/ai-dev-example-output
 python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 # 最後一條預期 exit 2，顯示損毀包拒絕且基線未變。
+# 白名單、雙次建置一致性、零跳過完整測試及封存證據皆是必要 gate。
 ```
 
 示例建立固定 JSON 產物與 SHA-256，模擬基線→候選→基線。任何摘要、schema、授權或健康檢查失敗都不切換 active 狀態。傳入 `authorized=True` 只是單元測試情境，不是身分驗證或遠端權限控制。摘要證明內容一致，不證明來源可信；真實部署的預期摘要必須由獨立可信 CI 證據取得。
+
+## AI 專屬指引
+
+所有正式規範統一至 main（本 PR 尚待合併）。ChatGPT／Codex 讀 [AGENTS.md](AGENTS.md)，預設套用 [Work Profile](profiles/chatgpt-work/AGENTS.zh-TW.md)；Claude Code 讀 [CLAUDE.md](CLAUDE.md)，自動引入[核心](docs/CORE.zh-TW.md)與 [Claude Profile](profiles/claude-code/CLAUDE.zh-TW.md)。每條 Profile 規則標明 `adds`／`refines`／`maps`，只能新增或加嚴核心；差異見[對照表](profiles/COMPARISON.md)。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支。擁有者可親自合併，或於必要驗收及獨立審查後明確授權 AI 合併指定 PR（C11、R05）；不推定授權。
 
 ## 目錄
 
 - `core/`：純產物建置與驗證，不接觸部署環境。
 - `adapters/simulated.py`：可替換的記憶體部署模擬器。
+- `scripts/refresh_evidence.py`：由實際執行結果重新產生 `evidence/` 與檔案摘要。
 - `docs/SPEC.md`：狀態、證據及驗收條件。
 - `docs/SITES-ADAPTER.md`：手動整合指引，未配置任何網站。
 - `templates/`：規格、PR、獨立 review、交接模板。
@@ -46,7 +54,7 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 每個增量 patch 同步修改程式、固定測試、合成證據與 [CHANGELOG](CHANGELOG.md)，更新 [VERSION](VERSION)。保留原失敗案例，對相同來源 SHA 重新驗證；未測項不能列為通過。使用 Draft PR 進行審查，發布前核對授權範圍與遠端內容。
 
-各 Markdown 頁完整中英文並存並提供語言導覽；程式與 JSON 維持單一來源。
+共用 Markdown 頁保留中英文導覽；核心及各 AI 執行指引依語言分檔；程式與 JSON 維持單一來源。
 
 
 ## 共用協作基準與採用方式
@@ -67,31 +75,39 @@ AI 啟動新專案時（不是單純瀏覽或維護既有專案），必須向�
 
 <a id="english"></a>
 
-# AI Development Workflow v0.1.2 POC
+# AI Development Workflow v0.2.1 POC
 
-This v0.1.2 proof of concept is authorized for public publication. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
+This v0.2.1 proof-of-concept candidate is proposed for review in a public Draft PR, not approved for merge or release. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
 
 ## New project kickoff form
 
-Copy a blank form: [Traditional Chinese](templates/PROJECT-INTAKE.zh-TW.md) / [English](templates/PROJECT-INTAKE.en.md). The first five fields suffice for a draft; confirm the rest before relevant actions. Reuse known information, omit secrets and do not infer publication rights from a completed form. Only these two forms are explicitly separated by language; other documentation remains bilingual on the same page.
+Copy a blank form: [Traditional Chinese](templates/PROJECT-INTAKE.zh-TW.md) / [English](templates/PROJECT-INTAKE.en.md). The first five fields suffice for a draft; confirm the rest before relevant actions. Reuse known information, omit secrets and do not infer publication rights from a completed form. Execution guides and forms may be paired language files; other shared pages remain bilingual.
 
 ## Dependency-free example
 
-Requires Python 3.10+. Uses only the standard library: no network, credentials or real deployment.
+Requires Python 3.10+. Python uses only the standard library; a Git checkout also uses local git to check its tracked inventory. No network, credentials or real deployment.
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 scripts/refresh_evidence.py
+python3 scripts/refresh_evidence.py --check
+python3 -m scripts.run_tests
 python3 run_example.py --out /tmp/ai-dev-example-output
 python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 # The last command must exit 2: corrupted package rejected, baseline unchanged.
+# Approved inventory, equal clean builds, a no-skip full suite and sealed evidence are required gates.
 ```
 
 The example builds fixed JSON artifacts and SHA-256 digests, then simulates baseline → candidate → baseline. Digest, schema, authorization or health-check failures must not switch active state. `authorized=True` represents test-scenario permission, not authentication or remote access control. A digest demonstrates content equality, not trusted provenance; a real deployment must obtain its expected digest from independently trusted CI evidence.
+
+## AI profiles
+
+All official guidance belongs on main after owner-approved merge. ChatGPT/Codex read [AGENTS.md](AGENTS.md) and apply the [Work profile](profiles/chatgpt-work/AGENTS.md) by default; Claude Code reads [CLAUDE.md](CLAUDE.md), which imports the [core](docs/CORE.en.md) and the [Claude profile](profiles/claude-code/CLAUDE.md). Every profile rule is tagged `adds`/`refines`/`maps` and may only add to or tighten the core; see the [comparison](profiles/COMPARISON.md) and [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; direct formal-branch pushes are prohibited. The owner may merge personally or explicitly authorize AI to merge a specific PR after required acceptance and independent review (C11, R05). No implied permission.
 
 ## Layout
 
 - `core/`: pure artifact building and validation, without deployment access.
 - `adapters/simulated.py`: replaceable in-memory deployment simulator.
+- `scripts/refresh_evidence.py`: regenerates `evidence/` and file digests from actual runs.
 - `docs/SPEC.md`: states, evidence and acceptance criteria.
 - `docs/SITES-ADAPTER.md`: manual integration guidance; no site is configured.
 - `templates/`: specification, PR, independent review and handoff forms.
@@ -109,7 +125,7 @@ Read the current specification, source commit, evidence and limitations, then ob
 
 ## Subsequent patches
 
-Each incremental patch must synchronize code, fixed tests, synthetic evidence and [CHANGELOG](CHANGELOG.md), and update [VERSION](VERSION). Retain failure cases and revalidate against the same source SHA. Untested items cannot be marked passed. Use Draft PR review, then verify authorization scope and remote contents before publication. Full Traditional Chinese and English documentation coexist on each page; code and JSON remain single-source.
+Each incremental patch must synchronize code, fixed tests, synthetic evidence and [CHANGELOG](CHANGELOG.md), and update [VERSION](VERSION). Retain failure cases and revalidate against the same source SHA. Untested items cannot be marked passed. Use Draft PR review, then verify authorization scope and remote contents before publication. Shared documentation retains bilingual navigation; canonical core and AI execution guides are paired language files. Code and JSON remain single-source.
 
 
 ## Shared collaboration baseline and adoption
