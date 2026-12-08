@@ -1,6 +1,6 @@
 {
   "scope": "synthetic-local-only",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "generated_by": "scripts/refresh_evidence.py",
   "python_version": "3.13.18",
   "clean_runs": [
@@ -11,8 +11,8 @@
         "errors": 0,
         "expected_failures": 0,
         "failures": 0,
-        "passed": 28,
-        "ran": 29,
+        "passed": 31,
+        "ran": 32,
         "skipped": 1,
         "unexpected_successes": 0
       },
@@ -39,8 +39,8 @@
         "errors": 0,
         "expected_failures": 0,
         "failures": 0,
-        "passed": 28,
-        "ran": 29,
+        "passed": 31,
+        "ran": 32,
         "skipped": 1,
         "unexpected_successes": 0
       },
@@ -63,8 +63,8 @@
   ],
   "candidate_builds_equal": true,
   "candidate_sha256": "91b831aec4d88ec160680ed594798a59de25af0cd93e3ad4de08bc3aac3d30ab",
-  "source_files_sha256": "9172044dd4ea8cbbe70a042ec16529ef769cedd6b13f901518f581cc5302ceb1",
-  "source_commit": "380e467b1f2cfabd269a5a33d16d8b430ae0470e",
+  "source_files_sha256": "8f19adc11354b7176277fe2c7676ca096e84faaaab358ffc6366a44a192a3bff",
+  "source_commit": "1c7556078085792f5391680f3f34234e4db0e838",
   "source_matches_commit": true,
   "all_checks_passed": true,
   "real_deployment": false,
@@ -75,8 +75,8 @@
     "errors": 0,
     "expected_failures": 0,
     "failures": 0,
-    "passed": 29,
-    "ran": 29,
+    "passed": 32,
+    "ran": 32,
     "skipped": 0,
     "unexpected_successes": 0
   }
