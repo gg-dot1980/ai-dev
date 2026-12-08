@@ -4,6 +4,15 @@
 
 # 變更紀錄
 
+## 0.1.3 — 2026-12-08
+
+- 修正：`verify()` 遇到非物件 JSON（如 `[1]`、`null`）原本拋出 `AttributeError`，現改為 `ValueError`，維持 fail-closed 例外型別。
+- 修正：`run_example.py` 不再以 `assert` 判斷結果，`python -O` 下仍會檢查基線與回復。
+- 新增 `scripts/refresh_evidence.py`，於兩個乾淨副本實際執行測試與正負示例後重新產生 `evidence/validation.json` 與 `evidence/manifest.json`；`project_specific_content_hits` 因無可重跑的檢查方法而移除。
+- 新增 `tests/test_hardening.py`：非物件 JSON、無效 JSON、錯誤摘要格式、示例 exit code（含 `-O`）、manifest 與檔案一致、中英 overlay 章節與條列數一致。
+- 補登 chatgpt-work overlay v1.0（41c79cc）：該 commit 新增 `AGENTS.zh-TW.md` 並改寫 `AGENTS.md`／`README.md`，但未更新證據；本版重新產生。
+- 測試由 9 增至 17；未實際部署、未設定外部 CI、未經獨立審查。
+
 ## 0.1.2 — 2026-11-19
 
 - 新增繁中與英文空白啟動表，兩語 README 均提供入口；八個欄位對等，不預填使用者資料。僅表格採分語言例外，未改程式或權限。
@@ -33,6 +42,15 @@
 <a id="english"></a>
 
 # Changelog
+
+## 0.1.3 — 2026-12-08
+
+- Fix: `verify()` raised `AttributeError` for non-object JSON (e.g. `[1]`, `null`); it now raises `ValueError`, keeping the fail-closed exception type.
+- Fix: `run_example.py` no longer uses `assert` for outcome checks, so baseline and rollback checks still run under `python -O`.
+- Add `scripts/refresh_evidence.py`, which runs tests and positive/negative examples in two clean copies and regenerates `evidence/validation.json` and `evidence/manifest.json`. `project_specific_content_hits` was dropped because no rerunnable check produced it.
+- Add `tests/test_hardening.py`: non-object JSON, invalid JSON, malformed digests, example exit codes (including `-O`), manifest/file consistency and English/Chinese overlay section and bullet parity.
+- Record chatgpt-work overlay v1.0 (41c79cc), which added `AGENTS.zh-TW.md` and rewrote `AGENTS.md`/`README.md` without refreshing evidence; this release regenerates it.
+- Tests increase from 9 to 17. No real deployment, external CI or independent review.
 
 ## 0.1.2 — 2026-11-19
 

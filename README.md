@@ -1,12 +1,12 @@
-> **ChatGPT Work branch / 專用分支**: Read [AGENTS.md](AGENTS.md) only for the English execution overlay v1.0; [繁體中文參考](AGENTS.zh-TW.md). Shared toolkit baseline remains v0.1.2. No CI, merge or deployment permission is implied.
+> **ChatGPT Work branch / 專用分支**: Read [AGENTS.md](AGENTS.md) only for the English execution overlay v1.0; [繁體中文參考](AGENTS.zh-TW.md). Shared toolkit baseline is v0.1.3. No CI, merge or deployment permission is implied.
 
 [繁體中文](#zh-tw) | [English](#english)
 
 <a id="zh-tw"></a>
 
-# AI 開發工作流 v0.1.2 POC
+# AI 開發工作流 v0.1.3 POC
 
-這是已獲准公開的 v0.1.2 概念驗證（POC）。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
+這是已獲准公開的 v0.1.3 概念驗證（POC）。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
 
 ## 新專案啟動表
 
@@ -21,6 +21,8 @@ python3 -m unittest discover -s tests -v
 python3 run_example.py --out /tmp/ai-dev-example-output
 python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 # 最後一條預期 exit 2，顯示損毀包拒絕且基線未變。
+python3 scripts/refresh_evidence.py
+# 於兩個乾淨副本重跑測試與正負示例，重新產生 evidence/；manifest 過期時單元測試會失敗。
 ```
 
 示例建立固定 JSON 產物與 SHA-256，模擬基線→候選→基線。任何摘要、schema、授權或健康檢查失敗都不切換 active 狀態。傳入 `authorized=True` 只是單元測試情境，不是身分驗證或遠端權限控制。摘要證明內容一致，不證明來源可信；真實部署的預期摘要必須由獨立可信 CI 證據取得。
@@ -29,6 +31,7 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 - `core/`：純產物建置與驗證，不接觸部署環境。
 - `adapters/simulated.py`：可替換的記憶體部署模擬器。
+- `scripts/refresh_evidence.py`：由實際執行結果重新產生 `evidence/` 與檔案摘要。
 - `docs/SPEC.md`：狀態、證據及驗收條件。
 - `docs/SITES-ADAPTER.md`：手動整合指引，未配置任何網站。
 - `templates/`：規格、PR、獨立 review、交接模板。
@@ -69,9 +72,9 @@ AI 啟動新專案時（不是單純瀏覽或維護既有專案），必須向�
 
 <a id="english"></a>
 
-# AI Development Workflow v0.1.2 POC
+# AI Development Workflow v0.1.3 POC
 
-This v0.1.2 proof of concept is authorized for public publication. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
+This v0.1.3 proof of concept is authorized for public publication. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
 
 ## New project kickoff form
 
@@ -86,6 +89,8 @@ python3 -m unittest discover -s tests -v
 python3 run_example.py --out /tmp/ai-dev-example-output
 python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 # The last command must exit 2: corrupted package rejected, baseline unchanged.
+python3 scripts/refresh_evidence.py
+# Reruns tests and examples in two clean copies and regenerates evidence/; unit tests fail when the manifest is stale.
 ```
 
 The example builds fixed JSON artifacts and SHA-256 digests, then simulates baseline → candidate → baseline. Digest, schema, authorization or health-check failures must not switch active state. `authorized=True` represents test-scenario permission, not authentication or remote access control. A digest demonstrates content equality, not trusted provenance; a real deployment must obtain its expected digest from independently trusted CI evidence.
@@ -94,6 +99,7 @@ The example builds fixed JSON artifacts and SHA-256 digests, then simulates base
 
 - `core/`: pure artifact building and validation, without deployment access.
 - `adapters/simulated.py`: replaceable in-memory deployment simulator.
+- `scripts/refresh_evidence.py`: regenerates `evidence/` and file digests from actual runs.
 - `docs/SPEC.md`: states, evidence and acceptance criteria.
 - `docs/SITES-ADAPTER.md`: manual integration guidance; no site is configured.
 - `templates/`: specification, PR, independent review and handoff forms.

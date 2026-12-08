@@ -21,6 +21,8 @@ def verify(data, expected_digest):
     if not isinstance(expected_digest, str) or len(expected_digest) != 64 or digest(data) != expected_digest:
         raise ValueError("artifact SHA-256 mismatch")
     value = json.loads(data)
+    if not isinstance(value, dict):
+        raise ValueError("artifact must be a JSON object")
     if value != json.loads(build(value.get("version"))):
         raise ValueError("unexpected artifact schema or contents")
     return value

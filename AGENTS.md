@@ -1,5 +1,5 @@
 # ChatGPT Work development workflow v1.0
-Status: branch-specific guidance; shared toolkit baseline v0.1.2. This document is the English-only entry point for Work. Do not load its Chinese translation into model context unless requested. This is not a grant of access, publication permission, or a change to Work's runtime/token allocation.
+Status: branch-specific guidance; shared toolkit baseline v0.1.3. This document is the English-only entry point for Work. Do not load its Chinese translation into model context unless requested. This is not a grant of access, publication permission, or a change to Work's runtime/token allocation.
 
 ## 1. Startup and authority
 - Read this file, the adopting project's local instructions, relevant specification, current authorization, and latest handoff. Read only relevant English sections of shared documents; use templates/PROJECT-INTAKE.en.md for new projects.
@@ -33,7 +33,7 @@ Status: branch-specific guidance; shared toolkit baseline v0.1.2. This document 
 - Use deterministic runners with nonzero exit on failures, machine-readable summaries and separate detailed artifacts. Include seed, environment, source SHA, command, duration, counts and failure reason. Test on production-equivalent infrastructure without polluting real user data.
 - Example summary (synthetic): total=800 passed=800 failed=0 max_ms=172.9 threshold_ms=300; evidence=artifacts/test.json. A summary is not proof without actual execution and traceable artifacts.
 - Keep valid regressions across route/version changes; migrate tests along with the product. Use fixed and failing cases and negative tests. Do not claim unrun checks as passed.
-- For changes to this shared toolkit, run python3 -m unittest discover -s tests -v and positive/negative examples from README; preserve outcomes. The negative example must exit 2. Documentation alone does not enable CI or enforce gates.
+- For changes to this shared toolkit, run python3 -m unittest discover -s tests -v and positive/negative examples from README; preserve outcomes. The negative example must exit 2. Regenerate evidence with python3 scripts/refresh_evidence.py; never hand-edit evidence/. Documentation alone does not enable CI or enforce gates.
 
 ## 5. Context and repository organization
 Reuse existing structure; do not move files just to match a template. Recommended: AGENTS.md, README.md, docs/PRODUCT-SPEC.md, docs/ARCHITECTURE.md, docs/TESTING.md, docs/DECISIONS.md, docs/HANDOFF.md, docs/RELEASE-CHECKLIST.md, scripts/, tests/, artifacts/ (sensitive/full logs excluded from public commits). Track task via issue/PR when authorized. Load only relevant files; use handoff and diff instead of replaying long chats.

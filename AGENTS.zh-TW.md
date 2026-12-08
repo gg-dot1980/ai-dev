@@ -1,5 +1,5 @@
 # ChatGPT Work 開發工作流 v1.0
-狀態：分支專用規範，共用工具包基線 v0.1.2。本文件為繁體中文參考；Work 預設只讀英文 AGENTS.md，除非使用者要求才載入本翻譯。採用規範不授予存取或發布權限，也不改變 Work 底層執行或 Token 分配。
+狀態：分支專用規範，共用工具包基線 v0.1.3。本文件為繁體中文參考；Work 預設只讀英文 AGENTS.md，除非使用者要求才載入本翻譯。採用規範不授予存取或發布權限，也不改變 Work 底層執行或 Token 分配。
 
 ## 1. 啟動與授權
 - 先讀英文規範、採用專案的本地指令、相關規格、當前授權與最新交接。共用文件只讀相關英文段落；新專案使用 templates/PROJECT-INTAKE.en.md。
@@ -33,7 +33,7 @@
 - 使用確定性 runner，失敗回傳非零 exit code，輸出機器可讀摘要，詳細產物分開保存。包含 Seed、環境、來源 SHA、命令、耗時、計數與失敗原因。測試環境應等同正式環境，但不污染真實使用者資料。
 - 合成示例：total=800 passed=800 failed=0 max_ms=172.9 threshold_ms=300；證據=artifacts/test.json。未實際執行且無可追溯產物的摘要不是證明。
 - 路由／版本變更時保留有效回歸，測試與產品同步遷移；保留固定、失敗與負向案例。未跑測試不得稱通過。
-- 修改本共用工具包時執行 python3 -m unittest discover -s tests -v 及 README 正／負示例並保留結果。負向示例預期 exit 2。文件不代表 CI 已啟用或 gate 已強制執行。
+- 修改本共用工具包時執行 python3 -m unittest discover -s tests -v 及 README 正／負示例並保留結果。負向示例預期 exit 2。以 python3 scripts/refresh_evidence.py 重新產生證據，不得手動編輯 evidence/。文件不代表 CI 已啟用或 gate 已強制執行。
 
 ## 5. 上下文與儲存庫結構
 沿用有效結構，不為套版強制搬檔。建議 AGENTS.md、README.md、docs/PRODUCT-SPEC.md、docs/ARCHITECTURE.md、docs/TESTING.md、docs/DECISIONS.md、docs/HANDOFF.md、docs/RELEASE-CHECKLIST.md、scripts/、tests/、artifacts/（機密／完整 Log 不公開提交）。獲授權時用 Issue／PR 追蹤任務。只載入相關文件，以交接及 Diff 取代長對話重讀。
