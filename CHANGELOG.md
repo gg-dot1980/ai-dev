@@ -4,6 +4,14 @@
 
 # 變更紀錄
 
+## 0.2.0 — 整合 PR #4 與 PR #5
+
+- 以 PR #5 的 profiles／PR-only 結構為基礎，整合 PR #4 的做法：根目錄新增 `CLAUDE.md`，以 `@` 自動引入核心與 Claude Profile；新增 `profiles/COMPARISON.md`。
+- `AGENTS.md` 讀者（ChatGPT Work、Codex）預設套用 chatgpt-work Profile。
+- 每條 Profile 規則標記 `adds`／`refines <ID>`／`maps <ID>`，並以測試檢查引用的共用規則存在；刪除與 C12 重複的文字。Claude Profile 1.1.0 新增 CL10–CL12。
+- 核心 v0.2.0：C11 註明細化 C07；核心版本與工具包 VERSION 脫鉤；`CORE-SOURCE.json` 固定核心規則正規化摘要，恢復離線防偏離測試。
+- 修正 chatgpt-work 中文 Profile 失效連結；所有 Markdown 相對連結經檢查。
+
 ## 0.1.5 — 多 AI 框架候選
 
 - 共用核心單一來源、獨立 Work 1.1.1 與 Claude 1.0.0 Profile、語言分檔、Registry 與跨 AI 學習。
@@ -56,6 +64,14 @@
 <a id="english"></a>
 
 # Changelog
+
+## 0.2.0 — integrate PR #4 and PR #5
+
+- Build on PR #5's profiles/PR-only structure with PR #4's approach: a root `CLAUDE.md` imports the core and Claude profile with `@`; add `profiles/COMPARISON.md`.
+- `AGENTS.md` readers (ChatGPT Work, Codex) apply the chatgpt-work profile by default.
+- Every profile rule is tagged `adds`/`refines <ID>`/`maps <ID>`, and tests check referenced shared rules exist; text duplicated by C12 removed. Claude profile 1.1.0 adds CL10–CL12.
+- Core v0.2.0: C11 marked as refining C07; core version decoupled from toolkit VERSION; `CORE-SOURCE.json` pins normalized core-rule digests, restoring the offline drift test.
+- Fix the broken link in the chatgpt-work Chinese profile; all Markdown relative links checked.
 
 ## 0.1.5 — multi-AI framework candidate
 

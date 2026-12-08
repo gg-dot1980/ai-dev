@@ -1,4 +1,4 @@
-# Shared release and rollback v0.1.5
+# Shared release and rollback v0.2.0
 
 - [R01] Preserve the canonical shared core and authorization. Review core/profile changes in the same PR; pin the exact adopted main commit. AI may update only an authorized dedicated task branch and open/update a Draft PR. Owner merges; no direct formal-branch push or automated merge.
 - [R02] Use a task branch and traceable PR when authorized. Record exact commit, artifact digest, commands, environment, acceptance criteria, test counts, limitations and rollback baseline. Separate synthetic, HTTP, browser, performance and production evidence.

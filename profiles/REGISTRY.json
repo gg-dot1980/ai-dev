@@ -1,5 +1,5 @@
 {
-  "core_version": "0.1.5",
+  "core_version": "0.2.0",
   "default_language": "en",
   "profiles": [
     {
@@ -10,5 +10,15 @@
       "id": "claude-code",
       "manifest": "profiles/claude-code/PROFILE.json"
     }
-  ]
+  ],
+  "relations": [
+    "adds",
+    "refines",
+    "maps"
+  ],
+  "root_entries": {
+    "AGENTS.md": "chatgpt-work",
+    "CLAUDE.md": "claude-code"
+  },
+  "comparison": "profiles/COMPARISON.md"
 }

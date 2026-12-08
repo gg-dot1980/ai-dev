@@ -1,13 +1,14 @@
 {
   "id": "claude-code",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entry": "CLAUDE.md",
   "human_reference": "CLAUDE.zh-TW.md",
-  "core_version": "0.1.5",
+  "core_version": "0.2.0",
   "default_language": "en",
   "cross_profile_access": "on-demand",
   "guides": [
     "WORKFLOW.en.md",
     "WORKFLOW.zh-TW.md"
-  ]
+  ],
+  "rule_prefix": "CL"
 }

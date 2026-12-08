@@ -2,9 +2,9 @@
 
 <a id="zh-tw"></a>
 
-# AI 開發工作流 v0.1.5 POC
+# AI 開發工作流 v0.2.0 POC
 
-這是提出公開 Draft PR 審查的 v0.1.5 候選概念驗證（POC），尚未核准合併或發布。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
+這是提出公開 Draft PR 審查的 v0.2.0 候選概念驗證（POC），尚未核准合併或發布。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
 
 ## 新專案啟動表
 
@@ -28,7 +28,7 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 ## AI 專屬指引
 
-所有正式規範統一至 main（本 PR 尚待合併）。先讀 [共用入口](AGENTS.md)、[核心](docs/CORE.zh-TW.md)，再選 [Work](profiles/chatgpt-work/AGENTS.md) 或 [Claude](profiles/claude-code/CLAUDE.md)；中文參考見各 Profile。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支、不自行合併；擁有者決定並執行合併。
+所有正式規範統一至 main（本 PR 尚待合併）。ChatGPT／Codex 讀 [AGENTS.md](AGENTS.md)，預設套用 [Work Profile](profiles/chatgpt-work/AGENTS.zh-TW.md)；Claude Code 讀 [CLAUDE.md](CLAUDE.md)，自動引入[核心](docs/CORE.zh-TW.md)與 [Claude Profile](profiles/claude-code/CLAUDE.zh-TW.md)。每條 Profile 規則標明 `adds`／`refines`／`maps`，只能新增或加嚴核心；差異見[對照表](profiles/COMPARISON.md)。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支、不自行合併；擁有者決定並執行合併。
 
 ## 目錄
 
@@ -75,9 +75,9 @@ AI 啟動新專案時（不是單純瀏覽或維護既有專案），必須向�
 
 <a id="english"></a>
 
-# AI Development Workflow v0.1.5 POC
+# AI Development Workflow v0.2.0 POC
 
-This v0.1.5 proof-of-concept candidate is proposed for review in a public Draft PR, not approved for merge or release. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
+This v0.2.0 proof-of-concept candidate is proposed for review in a public Draft PR, not approved for merge or release. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
 
 ## New project kickoff form
 
@@ -101,7 +101,7 @@ The example builds fixed JSON artifacts and SHA-256 digests, then simulates base
 
 ## AI profiles
 
-All official guidance belongs on main after owner-approved merge. Read [entry](AGENTS.md), [core](docs/CORE.en.md), then [Work](profiles/chatgpt-work/AGENTS.md) or [Claude](profiles/claude-code/CLAUDE.md). Select via [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; no direct formal-branch pushes or AI merges. Owner performs merges.
+All official guidance belongs on main after owner-approved merge. ChatGPT/Codex read [AGENTS.md](AGENTS.md) and apply the [Work profile](profiles/chatgpt-work/AGENTS.md) by default; Claude Code reads [CLAUDE.md](CLAUDE.md), which imports the [core](docs/CORE.en.md) and the [Claude profile](profiles/claude-code/CLAUDE.md). Every profile rule is tagged `adds`/`refines`/`maps` and may only add to or tighten the core; see the [comparison](profiles/COMPARISON.md) and [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; no direct formal-branch pushes or AI merges. Owner performs merges.
 
 ## Layout
 

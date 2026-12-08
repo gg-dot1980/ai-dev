@@ -1,4 +1,4 @@
-# Shared testing and evidence v0.1.5
+# Shared testing and evidence v0.2.0
 
 ## [T04] Automated acceptance and evidence
 - [T04.01] Define thresholds before testing: sample count, pass/fail, maximum latency, accuracy/confidence where applicable, compatibility and negative cases.

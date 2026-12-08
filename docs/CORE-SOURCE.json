@@ -1,5 +1,5 @@
 {
-  "canonical_core_version": "0.1.5",
+  "canonical_core_version": "0.2.0",
   "canonical_files": [
     "docs/CORE.en.md",
     "docs/CORE.zh-TW.md"
@@ -8,5 +8,11 @@
     "commit": "cb26080f6549a420e784b83a410e28e142191f3c",
     "agents_blob": "cd624117cf3249d2acdb34d9345bb066283cabda"
   },
-  "migration": "C01–C08 and C10 preserved from historical core; C09 changes language layout; C11–C13 add PR-only, efficiency and evidence rules. Canonical core lives on main after owner-approved merge. No duplicate snapshot or automatic sync."
+  "migration": "C01–C08 and C10 preserved from historical core; C09 changes language layout; C11–C13 add PR-only, efficiency and evidence rules. Canonical core lives on main after owner-approved merge. No duplicate snapshot or automatic sync. v0.2.0: C11 marked as refining C07; core version decoupled from toolkit VERSION; rule-text digests pinned.",
+  "version_policy": "The core version changes only when core rule text changes; it is independent of the toolkit VERSION. profiles/REGISTRY.json and every PROFILE.json must state this core_version.",
+  "rules_sha256": {
+    "en": "4bc14372c870122f1e55fa658ad349a07061061bd99974d547dab769a477a859",
+    "zh-TW": "20fd5811cd78b68fbdc17d044ca0d36bc1e9140c568d54aeba483eb0a6f711cb"
+  },
+  "rules_normalization": "Text after the '# Execution rules' / '# 執行規則' heading; strip leading '- ' and '[Cnn] ' rule IDs and surrounding whitespace, drop blank lines, join with LF plus a trailing LF, then SHA-256 (UTF-8). Checked offline by tests/test_hardening.py; a core change must update these digests in the same reviewed PR."
 }

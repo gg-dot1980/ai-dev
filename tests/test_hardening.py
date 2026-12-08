@@ -205,7 +205,8 @@ class ProfileRegistryTests(unittest.TestCase):
         ids = [p['id'] for p in registry['profiles']]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue({'chatgpt-work', 'claude-code'}.issubset(ids))
-        self.assertEqual(registry['core_version'], (ROOT / 'VERSION').read_text().strip())
+        core = json.loads((ROOT / 'docs/CORE-SOURCE.json').read_text(encoding='utf-8'))
+        self.assertEqual(registry['core_version'], core['canonical_core_version'])
         for item in registry['profiles']:
             path = evidence.safe_file(ROOT, item['manifest'])
             profile = json.loads(path.read_text())
@@ -224,6 +225,62 @@ class ProfileRegistryTests(unittest.TestCase):
             ids = OverlayParityTests.rule_ids(ROOT / path)
             self.assertEqual(ids, ['[C%02d]' % i for i in range(1, 14)])
         self.assertIn('PR-only', (ROOT / 'docs/CORE.en.md').read_text())
+
+    @staticmethod
+    def normalized_core(path, heading):
+        body = (ROOT / path).read_text(encoding='utf-8').split(heading, 1)[1]
+        lines = [re.sub(r'^- (\[C\d+\] )?', '', line).strip() for line in body.splitlines()]
+        return '\n'.join(line for line in lines if line) + '\n'
+
+    def test_core_text_matches_pinned_digests(self):
+        pins = json.loads((ROOT / 'docs/CORE-SOURCE.json').read_text(encoding='utf-8'))['rules_sha256']
+        for lang, path, heading in (('en', 'docs/CORE.en.md', '# Execution rules'),
+                                    ('zh-TW', 'docs/CORE.zh-TW.md', '# 執行規則')):
+            with self.subTest(lang=lang):
+                digest = hashlib.sha256(self.normalized_core(path, heading).encode('utf-8')).hexdigest()
+                self.assertEqual(digest, pins[lang], 'core rules changed without updating CORE-SOURCE.json')
+
+    def test_profile_rules_tag_relations_to_existing_shared_rules(self):
+        registry = json.loads((ROOT / 'profiles/REGISTRY.json').read_text())
+        shared = set()
+        for path in ('docs/CORE.en.md', 'docs/TESTING.en.md', 'docs/RELEASE.en.md'):
+            shared.update(i.strip('[]') for i in OverlayParityTests.rule_ids(ROOT / path))
+        relations = '|'.join(registry['relations'])
+        prefixes = []
+        for item in registry['profiles']:
+            folder = ROOT / Path(item['manifest']).parent
+            profile = json.loads((ROOT / item['manifest']).read_text())
+            prefixes.append(profile['rule_prefix'])
+            for name in (profile['entry'], profile['human_reference']):
+                text = (folder / name).read_text(encoding='utf-8')
+                tagged = re.findall(r'^- \[([A-Z]+)\d{2}\] \(([^)]*)\)', text, re.M)
+                with self.subTest(profile=item['id'], file=name):
+                    self.assertTrue(tagged)
+                    self.assertEqual(len(tagged), len(re.findall(r'^- \[', text, re.M)), 'untagged rule')
+                    for prefix, relation in tagged:
+                        self.assertEqual(prefix, profile['rule_prefix'])
+                        match = re.fullmatch(r'(%s)(?: ([A-Z]+\d{2}(?:\.\d{2})?))?' % relations, relation)
+                        self.assertIsNotNone(match, relation)
+                        self.assertEqual(match.group(1) == 'adds', match.group(2) is None, relation)
+                        if match.group(2):
+                            self.assertIn(match.group(2), shared, 'relation must reference an existing shared rule')
+        self.assertEqual(len(prefixes), len(set(prefixes)))
+
+    def test_root_entries_route_to_core_and_profile(self):
+        registry = json.loads((ROOT / 'profiles/REGISTRY.json').read_text())
+        manifests = {p['id']: p['manifest'] for p in registry['profiles']}
+        for entry, pid in registry['root_entries'].items():
+            text = (ROOT / entry).read_text(encoding='utf-8')
+            profile_entry = str(Path(manifests[pid]).parent / json.loads((ROOT / manifests[pid]).read_text())['entry'])
+            with self.subTest(entry=entry):
+                self.assertIn('docs/CORE.en.md', text)
+                self.assertIn(profile_entry, text)
+                self.assertLessEqual(len(text.encode()), 3500)
+                self.assertIsNone(re.search(r'[\u3400-\u9fff]', text))
+        claude = (ROOT / 'CLAUDE.md').read_text(encoding='utf-8')
+        self.assertIn('@docs/CORE.en.md', claude)
+        self.assertIn('@profiles/claude-code/CLAUDE.md', claude)
+        self.assertEqual(re.findall(r'\[[A-Z]+\d{2}\]', claude), [], 'CLAUDE.md must only route')
 
 if __name__ == '__main__':
     unittest.main()
