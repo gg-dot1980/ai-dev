@@ -1,4 +1,5 @@
 """Hardening, evidence gates and translation structure regression tests."""
+import hashlib
 import json
 import os
 import re
@@ -192,6 +193,26 @@ class OverlayParityTests(unittest.TestCase):
         entry = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
         self.assertLessEqual(len(entry.encode()), 3500)
         self.assertIsNone(re.search(r'[\u3400-\u9fff]', entry))
+
+
+
+class CoreSnapshotTests(unittest.TestCase):
+    """The pinned shared-core snapshots must keep the upstream rule text (offline check)."""
+
+    @staticmethod
+    def normalized_rules(path, heading):
+        body = (ROOT / path).read_text(encoding='utf-8').split(heading, 1)[1]
+        lines = [re.sub(r'^- (\[C\d+\] )?', '', line).strip() for line in body.splitlines()]
+        return '\n'.join(line for line in lines if line) + '\n'
+
+    def test_snapshots_match_pinned_upstream_rules(self):
+        pins = json.loads((ROOT / 'docs' / 'CORE-SOURCE.json').read_text(encoding='utf-8'))['upstream_rules_sha256']
+        for lang, path, heading in (('en', 'docs/SHARED-CORE.en.md', '# Execution rules'),
+                                    ('zh-TW', 'docs/SHARED-CORE.zh-TW.md', '# 執行規則')):
+            with self.subTest(lang=lang):
+                text = self.normalized_rules(path, heading)
+                self.assertEqual(hashlib.sha256(text.encode('utf-8')).hexdigest(), pins[lang],
+                                 'shared-core snapshot differs from the pinned upstream rules')
 
 
 if __name__ == '__main__':
