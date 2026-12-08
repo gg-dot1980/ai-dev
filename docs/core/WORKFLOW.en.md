@@ -1,4 +1,4 @@
-# Work workflow details v1.1
+# Shared workflow details v1.2
 
 Read relevant sections when the task requires detail. Testing is in TESTING.en.md; releases in RELEASE.en.md. Mandatory shared core remains separate.
 
@@ -39,4 +39,4 @@ Read relevant sections when the task requires detail. Testing is in TESTING.en.m
 - [D06.04] Example applications (generic): puzzle engines -> seeded batch generation and API state tests; game controllers -> fixed-seed batches and frame statistics; data services -> completeness/formula checks; maps -> coordinate and distance tests; builds -> cached builds and bounded compiler-error excerpts.
 
 ## [D07] Maintenance
-- [D07.01] All paired English/Traditional Chinese Work and core documents must be maintained together in one commit on the Work branch. Stable IDs must correspond; independent semantic review is still required. English is the Work execution entry point; Chinese is the human reference. This branch-specific separation is an explicit exception to the shared baseline's same-page bilingual documentation policy; all other shared rules remain intact. Shared code/data remain single-source. Keep this overlay version separate from the shared toolkit version; do not merge it into main without explicit authorization.
+- [D07.01] Maintain paired English/Traditional Chinese core, guide and overlay files together in one commit with matching stable IDs; independent semantic review is still required. Shared code and data remain single-source. Agent overlay versions are tracked in agents/REGISTRY.json, separate from the toolkit version.

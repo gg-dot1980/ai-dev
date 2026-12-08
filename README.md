@@ -1,16 +1,16 @@
-> **ChatGPT Work branch / 專用分支**: Read [AGENTS.md](AGENTS.md) and the mandatory [English shared core](docs/SHARED-CORE.en.md); load detailed English guides as needed; [繁體中文參考](AGENTS.zh-TW.md). Work-branch toolkit candidate v0.1.4; pinned shared core is main v0.1.2 (cb26080). No CI, merge or deployment permission is implied.
+> **Agents / AI 入口**: ChatGPT/Codex → [AGENTS.md](AGENTS.md); Claude Code → [CLAUDE.md](CLAUDE.md). Both load the mandatory [shared core](docs/core/CORE.en.md) plus their own overlay under [agents/](agents/REGISTRY.json). Toolkit v0.2.0. No CI, merge or deployment permission is implied.
 
 [繁體中文](#zh-tw) | [English](#english)
 
 <a id="zh-tw"></a>
 
-# AI 開發工作流 v0.1.4 POC
+# AI 開發工作流 v0.2.0 POC
 
-這是提出公開 Draft PR 審查的 v0.1.4 候選概念驗證（POC），尚未核准合併或發布。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
+這是 v0.2.0 概念驗證（POC），以公開 Draft PR 提出審查，合併與發布須由擁有者核准。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
 
 ## 新專案啟動表
 
-複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。僅這兩份表格依明確要求分語言存放，其餘共用文件仍採同頁雙語；chatgpt-work 分支的專用規範另依使用者授權分檔。
+複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。分語言檔案（核心、詳規、AI overlay 與這兩份表格）依 C09 登記成對維護，其餘共用頁面採同頁雙語。
 
 ## 零相依套件示例
 
@@ -28,15 +28,17 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 示例建立固定 JSON 產物與 SHA-256，模擬基線→候選→基線。任何摘要、schema、授權或健康檢查失敗都不切換 active 狀態。傳入 `authorized=True` 只是單元測試情境，不是身分驗證或遠端權限控制。摘要證明內容一致，不證明來源可信；真實部署的預期摘要必須由獨立可信 CI 證據取得。
 
-## Work 專用規範
+## 多 AI 指引結構
 
-英文入口與必讀核心分開：[AGENTS.md](AGENTS.md)、[核心](docs/SHARED-CORE.en.md)。依任務讀取 [工作流](docs/WORKFLOW.en.md)、[測試](docs/TESTING.en.md)、[發布](docs/RELEASE.en.md)。中文參考：[入口](AGENTS.zh-TW.md)、[核心](docs/SHARED-CORE.zh-TW.md)、[工作流](docs/WORKFLOW.zh-TW.md)、[測試](docs/TESTING.zh-TW.md)、[發布](docs/RELEASE.zh-TW.md)。上游固定來源見 [CORE-SOURCE.json](docs/CORE-SOURCE.json)。
+三層分工：[共用核心](docs/core/CORE.zh-TW.md)（C01–C10，所有 AI 必讀）、依需要讀取的共用詳規（[工作流](docs/core/WORKFLOW.zh-TW.md)、[測試](docs/core/TESTING.zh-TW.md)、[發布](docs/core/RELEASE.zh-TW.md)），以及各 AI 的 overlay（[ChatGPT](agents/chatgpt/OVERLAY.zh-TW.md)、[Claude](agents/claude/OVERLAY.zh-TW.md)）。入口檔 `AGENTS.md`、`CLAUDE.md` 只負責導向。每條 overlay 規則標明 `adds`／`refines`／`maps` 與共用規則的關係，只能新增或加嚴，不得削弱核心；他者規則僅供參考。差異見[對照表](agents/COMPARISON.md)，登記見 [REGISTRY.json](agents/REGISTRY.json)，核心摘要見 [CORE-PIN.json](docs/core/CORE-PIN.json)。
 
 ## 目錄
 
 - `core/`：純產物建置與驗證，不接觸部署環境。
 - `adapters/simulated.py`：可替換的記憶體部署模擬器。
 - `scripts/refresh_evidence.py`：由實際執行結果重新產生 `evidence/` 與檔案摘要。
+- `agents/`：各 AI 的 overlay、登記表與對照表。
+- `docs/core/`：共用核心規則與詳規。
 - `docs/SPEC.md`：狀態、證據及驗收條件。
 - `docs/SITES-ADAPTER.md`：手動整合指引，未配置任何網站。
 - `templates/`：規格、PR、獨立 review、交接模板。
@@ -56,7 +58,7 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 每個增量 patch 同步修改程式、固定測試、合成證據與 [CHANGELOG](CHANGELOG.md)，更新 [VERSION](VERSION)。保留原失敗案例，對相同來源 SHA 重新驗證；未測項不能列為通過。使用 Draft PR 進行審查，發布前核對授權範圍與遠端內容。
 
-共用 Markdown 頁保留中英文導覽；Work 專屬規範與核心快照依授權分檔；程式與 JSON 維持單一來源。
+共用 Markdown 頁保留中英文導覽；核心、詳規與 AI overlay 依 C09 分檔成對；程式與 JSON 維持單一來源。
 
 
 ## 共用協作基準與採用方式
@@ -77,13 +79,13 @@ AI 啟動新專案時（不是單純瀏覽或維護既有專案），必須向�
 
 <a id="english"></a>
 
-# AI Development Workflow v0.1.4 POC
+# AI Development Workflow v0.2.0 POC
 
-This v0.1.4 proof-of-concept candidate is proposed for review in a public Draft PR, not approved for merge or release. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
+This v0.2.0 proof of concept is proposed for review in a public Draft PR; merge and release require the owner's approval. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
 
 ## New project kickoff form
 
-Copy a blank form: [Traditional Chinese](templates/PROJECT-INTAKE.zh-TW.md) / [English](templates/PROJECT-INTAKE.en.md). The first five fields suffice for a draft; confirm the rest before relevant actions. Reuse known information, omit secrets and do not infer publication rights from a completed form. These forms are separated by language; other shared documentation remains bilingual on the same page. The chatgpt-work branch has a separate authorized language split for its execution overlay.
+Copy a blank form: [Traditional Chinese](templates/PROJECT-INTAKE.zh-TW.md) / [English](templates/PROJECT-INTAKE.en.md). The first five fields suffice for a draft; confirm the rest before relevant actions. Reuse known information, omit secrets and do not infer publication rights from a completed form. Paired-language files (core, guides, agent overlays and these forms) are registered under C09 and maintained in pairs; other shared pages remain bilingual on the same page.
 
 ## Dependency-free example
 
@@ -101,15 +103,17 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 The example builds fixed JSON artifacts and SHA-256 digests, then simulates baseline → candidate → baseline. Digest, schema, authorization or health-check failures must not switch active state. `authorized=True` represents test-scenario permission, not authentication or remote access control. A digest demonstrates content equality, not trusted provenance; a real deployment must obtain its expected digest from independently trusted CI evidence.
 
-## Work-specific guidance
+## Multi-agent guidance structure
 
-Read [AGENTS.md](AGENTS.md) and the [mandatory English core](docs/SHARED-CORE.en.md); load [workflow](docs/WORKFLOW.en.md), [testing](docs/TESTING.en.md) and [release](docs/RELEASE.en.md) as needed. The Traditional Chinese counterparts are [entry](AGENTS.zh-TW.md), [core](docs/SHARED-CORE.zh-TW.md), [workflow](docs/WORKFLOW.zh-TW.md), [testing](docs/TESTING.zh-TW.md) and [release](docs/RELEASE.zh-TW.md). See the [upstream pin](docs/CORE-SOURCE.json).
+Three layers: the [shared core](docs/core/CORE.en.md) (C01–C10, mandatory for every agent), shared on-demand guides ([workflow](docs/core/WORKFLOW.en.md), [testing](docs/core/TESTING.en.md), [release](docs/core/RELEASE.en.md)) and per-agent overlays ([ChatGPT](agents/chatgpt/OVERLAY.en.md), [Claude](agents/claude/OVERLAY.en.md)). Entry files `AGENTS.md` and `CLAUDE.md` only route. Each overlay rule states its relation (`adds`/`refines`/`maps`) to the shared rules and may add or tighten but never weaken the core; other agents' rules are non-binding references. See the [comparison](agents/COMPARISON.md), [registry](agents/REGISTRY.json) and [core digest pin](docs/core/CORE-PIN.json).
 
 ## Layout
 
 - `core/`: pure artifact building and validation, without deployment access.
 - `adapters/simulated.py`: replaceable in-memory deployment simulator.
 - `scripts/refresh_evidence.py`: regenerates `evidence/` and file digests from actual runs.
+- `agents/`: per-agent overlays, registry and comparison.
+- `docs/core/`: shared core rules and guides.
 - `docs/SPEC.md`: states, evidence and acceptance criteria.
 - `docs/SITES-ADAPTER.md`: manual integration guidance; no site is configured.
 - `templates/`: specification, PR, independent review and handoff forms.
@@ -127,7 +131,7 @@ Read the current specification, source commit, evidence and limitations, then ob
 
 ## Subsequent patches
 
-Each incremental patch must synchronize code, fixed tests, synthetic evidence and [CHANGELOG](CHANGELOG.md), and update [VERSION](VERSION). Retain failure cases and revalidate against the same source SHA. Untested items cannot be marked passed. Use Draft PR review, then verify authorization scope and remote contents before publication. Shared documentation retains bilingual navigation; Work overlay and core snapshots are paired language files by explicit authorization. Code and JSON remain single-source.
+Each incremental patch must synchronize code, fixed tests, synthetic evidence and [CHANGELOG](CHANGELOG.md), and update [VERSION](VERSION). Retain failure cases and revalidate against the same source SHA. Untested items cannot be marked passed. Use Draft PR review, then verify authorization scope and remote contents before publication. Shared documentation retains bilingual navigation; core, guides and agent overlays are registered paired-language files (C09). Code and JSON remain single-source.
 
 
 ## Shared collaboration baseline and adoption

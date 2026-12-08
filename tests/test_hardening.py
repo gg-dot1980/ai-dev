@@ -172,32 +172,81 @@ class GateTests(unittest.TestCase):
             self.assertFalse(evidence.clean_gate([good, bad], [a, a]))
 
 
-class OverlayParityTests(unittest.TestCase):
-    @staticmethod
-    def rule_ids(path):
-        return re.findall(r'\[(?:W|C|D|T|R)\d{2}(?:\.\d{2})?\]', path.read_text(encoding='utf-8'))
+class AgentRegistryTests(unittest.TestCase):
+    """Registry-driven structure checks for the shared core, guides and per-agent overlays."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.registry = json.loads((ROOT / 'agents' / 'REGISTRY.json').read_text(encoding='utf-8'))
+        cls.prefixes = [cls.registry['core']['prefix']] + [g['prefix'] for g in cls.registry['shared_guides']] \
+            + [a['prefix'] for a in cls.registry['agents'].values()]
+
+    def rule_ids(self, path):
+        pattern = r'\[((?:%s)\d{2}(?:\.\d{2})?)\]' % '|'.join(map(re.escape, self.prefixes))
+        return re.findall(pattern, (ROOT / path).read_text(encoding='utf-8'))
+
+    def pairs(self):
+        yield self.registry['core']
+        yield from self.registry['shared_guides']
+        for agent in self.registry['agents'].values():
+            yield agent['overlay']
+
+    def test_prefixes_are_unique(self):
+        self.assertEqual(len(set(self.prefixes)), len(self.prefixes))
+
+    def test_registered_files_exist_and_are_released(self):
+        released = set(json.loads((ROOT / 'scripts' / 'release_files.json').read_text()))
+        paths = [self.registry['core']['pin']] + [a['entry'] for a in self.registry['agents'].values()]
+        for pair in self.pairs():
+            paths += [pair['en'], pair['zh-TW']]
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).is_file())
+                self.assertIn(path, released)
 
     def test_translation_rule_ids_match_in_order(self):
-        for en, zh in (('AGENTS.md', 'AGENTS.zh-TW.md'),
-                       ('docs/WORKFLOW.en.md', 'docs/WORKFLOW.zh-TW.md'),
-                       ('docs/SHARED-CORE.en.md', 'docs/SHARED-CORE.zh-TW.md'),
-                       ('docs/TESTING.en.md', 'docs/TESTING.zh-TW.md'),
-                       ('docs/RELEASE.en.md', 'docs/RELEASE.zh-TW.md')):
-            with self.subTest(en=en):
-                left, right = self.rule_ids(ROOT / en), self.rule_ids(ROOT / zh)
+        for pair in self.pairs():
+            with self.subTest(en=pair['en']):
+                left, right = self.rule_ids(pair['en']), self.rule_ids(pair['zh-TW'])
                 self.assertTrue(left, 'missing rule IDs')
                 self.assertEqual(len(set(left)), len(left), 'duplicate rule ID')
                 self.assertEqual(left, right, 'structure mismatch; semantic review is separate')
 
-    def test_english_entry_is_compact_and_english_only(self):
-        entry = (ROOT / 'AGENTS.md').read_text(encoding='utf-8')
-        self.assertLessEqual(len(entry.encode()), 3500)
-        self.assertIsNone(re.search(r'[\u3400-\u9fff]', entry))
+    def test_overlay_rules_use_own_prefix_and_valid_relations(self):
+        known = set()
+        for pair in [self.registry['core'], *self.registry['shared_guides']]:
+            known.update(self.rule_ids(pair['en']))
+        relations = '|'.join(self.registry['relations'])
+        for name, agent in self.registry['agents'].items():
+            for lang in ('en', 'zh-TW'):
+                text = (ROOT / agent['overlay'][lang]).read_text(encoding='utf-8')
+                rules = re.findall(r'^- \[([A-Z]+)\d{2}\] \(([^)]*)\)', text, re.M)
+                bullets = re.findall(r'^- \[', text, re.M)
+                with self.subTest(agent=name, lang=lang):
+                    self.assertTrue(rules)
+                    self.assertEqual(len(rules), len(bullets), 'every overlay rule needs a relation tag')
+                    for prefix, relation in rules:
+                        self.assertEqual(prefix, agent['prefix'])
+                        match = re.fullmatch(r'(%s)(?: ([A-Z]\d{2}(?:\.\d{2})?))?' % relations, relation)
+                        self.assertIsNotNone(match, relation)
+                        if match.group(1) == 'adds':
+                            self.assertIsNone(match.group(2))
+                        else:
+                            self.assertIn(match.group(2), known, 'relation must reference an existing shared rule')
+
+    def test_entries_are_compact_english_routers(self):
+        for name, agent in self.registry['agents'].items():
+            entry = (ROOT / agent['entry']).read_text(encoding='utf-8')
+            with self.subTest(agent=name):
+                self.assertLessEqual(len(entry.encode()), agent['max_entry_bytes'])
+                self.assertIsNone(re.search(r'[\u3400-\u9fff]', entry))
+                self.assertIn(self.registry['core']['en'], entry)
+                self.assertIn(agent['overlay']['en'], entry)
+                self.assertEqual(re.findall(r'\[[A-Z]\d{2}\]', entry), [], 'entry files must not hold rules')
 
 
-
-class CoreSnapshotTests(unittest.TestCase):
-    """The pinned shared-core snapshots must keep the upstream rule text (offline check)."""
+class CorePinTests(unittest.TestCase):
+    """Core rule text must match the reviewed digests in docs/core/CORE-PIN.json (offline check)."""
 
     @staticmethod
     def normalized_rules(path, heading):
@@ -205,15 +254,14 @@ class CoreSnapshotTests(unittest.TestCase):
         lines = [re.sub(r'^- (\[C\d+\] )?', '', line).strip() for line in body.splitlines()]
         return '\n'.join(line for line in lines if line) + '\n'
 
-    def test_snapshots_match_pinned_upstream_rules(self):
-        pins = json.loads((ROOT / 'docs' / 'CORE-SOURCE.json').read_text(encoding='utf-8'))['upstream_rules_sha256']
-        for lang, path, heading in (('en', 'docs/SHARED-CORE.en.md', '# Execution rules'),
-                                    ('zh-TW', 'docs/SHARED-CORE.zh-TW.md', '# 執行規則')):
+    def test_core_matches_pinned_digests(self):
+        pins = json.loads((ROOT / 'docs' / 'core' / 'CORE-PIN.json').read_text(encoding='utf-8'))['rules_sha256']
+        for lang, path, heading in (('en', 'docs/core/CORE.en.md', '# Execution rules'),
+                                    ('zh-TW', 'docs/core/CORE.zh-TW.md', '# 執行規則')):
             with self.subTest(lang=lang):
                 text = self.normalized_rules(path, heading)
                 self.assertEqual(hashlib.sha256(text.encode('utf-8')).hexdigest(), pins[lang],
-                                 'shared-core snapshot differs from the pinned upstream rules')
-
+                                 'core rules changed without updating CORE-PIN.json')
 
 if __name__ == '__main__':
     unittest.main()

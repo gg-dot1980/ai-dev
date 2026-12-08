@@ -1,6 +1,6 @@
-# Mandatory shared core — pinned upstream
+# Shared core rules
 
-Source: main @ cb26080f6549a420e784b83a410e28e142191f3c, upstream AGENTS.md blob cd624117cf3249d2acdb34d9345bb066283cabda. See CORE-SOURCE.json for the sync procedure. Rule IDs are added for structure; original rule text follows. The explicitly authorized Work-branch language split is the sole documentation-format exception; security, intake, evidence and authorization rules remain unchanged.
+Mandatory for every agent and human contributor; agent overlays in agents/ may add or tighten rules but never weaken these. Derived from main cb26080 (v0.1.2) with rule IDs added; C09 updated in v0.2.0 for the registered paired-language files. A change here requires updating docs/core/CORE-PIN.json in the same reviewed PR.
 
 # Execution rules
 
@@ -14,7 +14,7 @@ Source: main @ cb26080f6549a420e784b83a410e28e142191f3c, upstream AGENTS.md blob
 - [C07] Do not independently add schedules, change permissions, enable CI, push, merge or deploy. Publication requires specific authorization and verification.
 - [C08] Run `python3 -m unittest discover -s tests -v` and the positive/negative examples. Preserve actual outcomes; never claim an unverified success.
 
-- [C09] Every future ai-dev documentation change must update full Traditional Chinese and English together on the same page in the same change; shared code and data remain single-source. Only `templates/PROJECT-INTAKE.zh-TW.md` and `templates/PROJECT-INTAKE.en.md` are explicitly exempted as separate language files; update both together.
+- [C09] Shared pages keep full Traditional Chinese and English together on the same page. Registered paired-language files (`*.en.md` / `*.zh-TW.md`: core rules, guides, agent overlays and intake forms) are the exception; update each pair in the same change with matching rule IDs. Shared code and data remain single-source.
 
 ## Mandatory AI project intake
 

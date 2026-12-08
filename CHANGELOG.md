@@ -4,6 +4,15 @@
 
 # 變更紀錄
 
+## 0.2.0 — 2026-12-08
+
+- 多 AI 指引結構：共用核心與詳規移至 `docs/core/`；各 AI overlay 放在 `agents/<名稱>/`，以 `agents/REGISTRY.json` 登記入口、overlay、規則前綴與版本；`agents/COMPARISON.md` 列出差異對照。
+- `AGENTS.md`（ChatGPT／Codex）與新增的 `CLAUDE.md`（Claude Code）改為只負責導向的入口檔；原 Work overlay 移至 `agents/chatgpt/OVERLAY.*`（v1.2），新增 Claude overlay（K01–K08，v1.0）。
+- 每條 overlay 規則標明 `adds`／`refines <ID>`／`maps <ID>`；只能新增或加嚴，不得削弱核心，他者規則僅供參考。
+- 核心變更：C09 改為登記分語言檔案（核心、詳規、AI overlay、啟動表）成對維護。核心改為存放於本 repo，`CORE-PIN.json` 記錄正規化摘要與自 cb26080 以來的變更；R01、D07.01 同步改寫。
+- 測試改為依 registry 自動檢查：入口檔大小與導向、中英規則 ID、overlay 關係標記與引用 ID 是否存在、核心摘要、發布清單涵蓋登記檔案。
+- 本版首次將 chatgpt-work 分支成果（0.1.3、0.1.4）帶入 main。
+
 ## 0.1.4 — 2026-12-08 (Work 分支候選)
 
 - 雙次候選摘要一致、預期測試計數、零跳過完整測試與封存證據改為強制 gate；新增 --check 及結構化計數。
@@ -50,6 +59,15 @@
 <a id="english"></a>
 
 # Changelog
+
+## 0.2.0 — 2026-12-08
+
+- Multi-agent guidance structure: shared core and guides move to `docs/core/`; per-agent overlays live in `agents/<name>/`, registered in `agents/REGISTRY.json` (entry, overlay, rule prefix, version); `agents/COMPARISON.md` lists differences.
+- `AGENTS.md` (ChatGPT/Codex) and the new `CLAUDE.md` (Claude Code) become routing-only entry files. The Work overlay moves to `agents/chatgpt/OVERLAY.*` (v1.2); a Claude overlay is added (K01–K08, v1.0).
+- Every overlay rule states `adds`, `refines <ID>` or `maps <ID>`; overlays may add or tighten but never weaken the core, and other agents' rules are non-binding references.
+- Core change: C09 now registers paired-language files (core, guides, agent overlays, intake forms). The core lives in this repository; `CORE-PIN.json` records normalized digests and changes since cb26080. R01 and D07.01 are rewritten accordingly.
+- Registry-driven tests: entry size and routing, EN/zh-TW rule IDs, overlay relation tags and referenced IDs, core digests and release inventory coverage.
+- First release bringing the chatgpt-work branch work (0.1.3, 0.1.4) into main.
 
 ## 0.1.4 — 2026-12-08 (Work branch candidate)
 

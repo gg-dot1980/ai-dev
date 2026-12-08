@@ -1,6 +1,6 @@
-# 必讀共用核心 — 固定上游版本
+# 共用核心規則
 
-來源：main @ cb26080f6549a420e784b83a410e28e142191f3c，上游 AGENTS.md blob cd624117cf3249d2acdb34d9345bb066283cabda。同步流程見 CORE-SOURCE.json。新增 Rule ID 供結構檢查，以下保留原規則文字。明確獲授權的 Work 分支語言分檔是唯一額外文件格式例外；安全、啟動、證據與授權規則不變。
+所有 AI 與人類協作者必讀；agents/ 內的 AI overlay 只能新增或加嚴，不得削弱本規則。源自 main cb26080（v0.1.2）並加上規則 ID；C09 於 v0.2.0 更新以納入登記的分語言檔案。修改本檔須在同一個經審查的 PR 更新 docs/core/CORE-PIN.json。
 
 # 執行規則
 
@@ -14,7 +14,7 @@
 - [C07] 不自行新增排程、改權限、啟用 CI、推送、合併或部署。發布需具體授權及驗證。
 - [C08] 執行 `python3 -m unittest discover -s tests -v` 與正／負示例；保留實際結果，不虛稱成功。
 
-- [C09] ai-dev 後續所有文件變更須在同一次修改同步維護同頁完整繁體中文與英文；共用程式與資料維持單一來源。僅 `templates/PROJECT-INTAKE.zh-TW.md` 與 `templates/PROJECT-INTAKE.en.md` 依明確要求例外分檔，兩者須同批同步。
+- [C09] 共用頁面在同頁並存完整繁體中文與英文。登記的分語言檔案（`*.en.md`／`*.zh-TW.md`：核心規則、詳規、AI overlay 與啟動表）為例外，每組須同一次修改同步並維持相同規則 ID。共用程式與資料維持單一來源。
 
 ## AI 新專案詢問義務
 

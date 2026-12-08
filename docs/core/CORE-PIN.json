@@ -1,0 +1,20 @@
+{
+  "rules_sha256": {
+    "en": "50417e5c1d4534296eab63c53ce9c78e1a474619cce35d46a8a523eeaf68c4be",
+    "zh-TW": "0aed945c992fddd6d5118b5fbcd8c0266e3c8fbb811d0b85a39a559bacb41924"
+  },
+  "rules_normalization": "Text after the '# Execution rules' / '# 執行規則' heading; strip leading '- ' and '[Cnn] ' rule IDs and surrounding whitespace, drop blank lines, join with LF plus a trailing LF, then SHA-256 (UTF-8). Checked offline by tests/test_hardening.py.",
+  "derived_from": {
+    "ref": "main",
+    "commit": "cb26080f6549a420e784b83a410e28e142191f3c",
+    "agents_blob": "cd624117cf3249d2acdb34d9345bb066283cabda",
+    "rules_sha256": {
+      "en": "492724bfa6692c5876b4156cff6d4b19a09dea5d4c8a84ba97d9f5e50b29fab0",
+      "zh-TW": "37cb447ca1669dc0ccb96da70554d77347b1c57bdcea9989ba860f9decb23260"
+    }
+  },
+  "changes_since_derivation": [
+    "v0.2.0: C09 rewritten to register paired-language files (core, guides, agent overlays, intake forms)."
+  ],
+  "change_policy": "The core lives in this repository. Any core rule change must update both language files and rules_sha256 in the same reviewed, authorized PR and list it in changes_since_derivation. Agent overlays may add or tighten rules but never weaken the core."
+}

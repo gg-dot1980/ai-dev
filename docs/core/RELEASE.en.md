@@ -1,6 +1,6 @@
-# Work release and rollback v1.1
+# Shared release and rollback v1.2
 
-- [R01] Preserve the shared core and project authorization. Check the pinned upstream AGENTS.md blob against main during toolkit maintenance and before release. If it changed, review the diff, update both language snapshots and CORE-SOURCE.json in an authorized PR, and resolve conflicts before release. Do not auto-merge; this is a review procedure, not an enforced synchronization service.
+- [R01] Preserve the shared core and project authorization. A core rule change requires an authorized PR that updates both language files and the normalized digests in docs/core/CORE-PIN.json together, with the core diff called out for review. Agent overlays may add or refine rules but never weaken core security or authorization rules.
 - [R02] Use a task branch and traceable PR when authorized. Record exact commit, artifact digest, commands, environment, acceptance criteria, test counts, limitations and rollback baseline. Separate synthetic, HTTP, browser, performance and production evidence.
 - [R03] For this toolkit, require successful refresh_evidence.py and --check on the exact candidate, plus a no-skip full test suite. Verify that the committed bytes match the evidence. Reject mismatched artifacts, stale or pending evidence and missing review; self-review is not independent approval.
 - [R04] Independent reviewer checks the same head SHA, full diff, scope and evidence. Preserve approval boundaries. Draft PR, CI green and documentation cannot replace independent review or platform-enforced gates.

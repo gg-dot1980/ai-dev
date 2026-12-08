@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "core": {"en": "docs/core/CORE.en.md", "zh-TW": "docs/core/CORE.zh-TW.md", "pin": "docs/core/CORE-PIN.json", "prefix": "C"},
+  "shared_guides": [
+    {"en": "docs/core/WORKFLOW.en.md", "zh-TW": "docs/core/WORKFLOW.zh-TW.md", "prefix": "D"},
+    {"en": "docs/core/TESTING.en.md", "zh-TW": "docs/core/TESTING.zh-TW.md", "prefix": "T"},
+    {"en": "docs/core/RELEASE.en.md", "zh-TW": "docs/core/RELEASE.zh-TW.md", "prefix": "R"}
+  ],
+  "relations": ["adds", "refines", "maps"],
+  "agents": {
+    "chatgpt": {"entry": "AGENTS.md", "overlay": {"en": "agents/chatgpt/OVERLAY.en.md", "zh-TW": "agents/chatgpt/OVERLAY.zh-TW.md"},
+                "prefix": "W", "version": "1.2", "max_entry_bytes": 1200},
+    "claude": {"entry": "CLAUDE.md", "overlay": {"en": "agents/claude/OVERLAY.en.md", "zh-TW": "agents/claude/OVERLAY.zh-TW.md"},
+               "prefix": "K", "version": "1.0", "max_entry_bytes": 1200}
+  }
+}
