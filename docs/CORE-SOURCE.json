@@ -1,0 +1,7 @@
+{
+  "upstream_ref": "main",
+  "upstream_commit": "cb26080f6549a420e784b83a410e28e142191f3c",
+  "upstream_agents_blob": "cd624117cf3249d2acdb34d9345bb066283cabda",
+  "source_url": "https://github.com/gg-dot1980/ai-dev/blob/cb26080f6549a420e784b83a410e28e142191f3c/AGENTS.md",
+  "sync_policy": "At toolkit maintenance and before release, compare the upstream AGENTS.md blob with this pin. If changed, review the upstream diff and both language snapshots, update the pin and paired rule IDs in an authorized PR; stop conflicting actions until resolved. No auto-merge, no runtime network requirement. Only the explicit Work language-file exception is permitted."
+}

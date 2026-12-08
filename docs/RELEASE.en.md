@@ -1,0 +1,8 @@
+# Work release and rollback v1.1
+
+- [R01] Preserve the shared core and project authorization. Check the pinned upstream AGENTS.md blob against main during toolkit maintenance and before release. If it changed, review the diff, update both language snapshots and CORE-SOURCE.json in an authorized PR, and resolve conflicts before release. Do not auto-merge; this is a review procedure, not an enforced synchronization service.
+- [R02] Use a task branch and traceable PR when authorized. Record exact commit, artifact digest, commands, environment, acceptance criteria, test counts, limitations and rollback baseline. Separate synthetic, HTTP, browser, performance and production evidence.
+- [R03] For this toolkit, require successful refresh_evidence.py and --check on the exact candidate, plus a no-skip full test suite. Verify that the committed bytes match the evidence. Reject mismatched artifacts, stale or pending evidence and missing review; self-review is not independent approval.
+- [R04] Independent reviewer checks the same head SHA, full diff, scope and evidence. Preserve approval boundaries. Draft PR, CI green and documentation cannot replace independent review or platform-enforced gates.
+- [R05] Public push, merge, staging and production deployment require separate applicable authorization. Record the exact destination and scope. After authorized deployment verify version, health and readback; on failure follow the authorized rollback procedure and reverify the baseline. Never present an in-memory simulation as a real deployment.
+- [R06] Final report states passed, failed, skipped and untested checks, known limitations, publication status and next action. No secrets, private paths or real user data in public evidence. Preserve a compact handoff.

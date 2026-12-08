@@ -4,6 +4,13 @@
 
 # 變更紀錄
 
+## 0.1.4 — 2026-12-08 (Work 分支候選)
+
+- 雙次候選摘要一致、預期測試計數、零跳過完整測試與封存證據改為強制 gate；新增 --check 及結構化計數。
+- 使用明確發布白名單與 Git 追蹤清單核對，拒絕不安全路徑、symlink 及未批准檔案；不掃描未追蹤資料。
+- Work overlay v1.1：精簡英文入口、固定上游核心、依需要讀工作流／測試／發布文件；中英文 Rule ID 結構測試不等於語意審查。
+- 本機隔離程式／合成文件測試 28/28 通過；完整遠端候選 checkout 的證據待重新執行。禁止以待執行資料當作通過證據。未合併、未部署、未設定 CI。
+
 ## 0.1.3 — 2026-12-08
 
 - 修正：`verify()` 遇到非物件 JSON（如 `[1]`、`null`）原本拋出 `AttributeError`，現改為 `ValueError`，維持 fail-closed 例外型別。
@@ -42,6 +49,13 @@
 <a id="english"></a>
 
 # Changelog
+
+## 0.1.4 — 2026-12-08 (Work branch candidate)
+
+- Require equal candidate digests, expected test counts, a no-skip full suite and sealed evidence; add --check and structured counts.
+- Use an explicit release allowlist and Git index reconciliation. Reject unsafe paths, symlinks and unapproved files; never scan untracked data.
+- Work overlay v1.1: compact English entry, pinned upstream core and on-demand workflow/testing/release guides; matching rule IDs check structure, not translation semantics.
+- Local executable/synthetic-document fixture passed 28/28 tests; exact remote candidate checkout evidence still requires execution. Pending evidence cannot pass. No merge, deployment or CI configuration.
 
 ## 0.1.3 — 2026-12-08
 

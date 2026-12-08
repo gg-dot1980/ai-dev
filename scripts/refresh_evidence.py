@@ -1,10 +1,5 @@
-"""Regenerate evidence/validation.json and evidence/manifest.json from actual runs.
-
-Usage: python3 scripts/refresh_evidence.py
-Runs unit tests and positive/negative examples in two clean copies of the repository,
-then records results and SHA-256 digests of every repository file. Exits nonzero on failure.
-Python stdlib only; no network.
-"""
+"""Generate evidence from explicit release files, with fail-closed gates."""
+import argparse
 import hashlib
 import json
 import os
@@ -13,95 +8,226 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
-EXCLUDED_DIRS = {".git", "__pycache__", "out"}
-MANIFEST = "evidence/manifest.json"
+MANIFEST = 'evidence/manifest.json'
+VALIDATION = 'evidence/validation.json'
+ALLOWLIST = 'scripts/release_files.json'
+
+
+def safe_file(root, name):
+    if not isinstance(name, str) or not name or '\\' in name:
+        raise ValueError('invalid release path')
+    rel = PurePosixPath(name)
+    if rel.is_absolute() or rel.as_posix() != name or any(p in ('.', '..') for p in rel.parts):
+        raise ValueError('noncanonical release path')
+    for part in rel.parts:
+        lower = part.lower()
+        if lower in ('.git', '__pycache__', '.env', '.ssh', '.venv') or lower.startswith('.env.') or lower.endswith(('.pem', '.key', '.pyc')):
+            raise ValueError('forbidden release path')
+    path = root
+    for part in rel.parts:
+        path = path / part
+        if path.is_symlink():
+            raise ValueError('symlinks are not release files')
+    if not path.is_file():
+        raise ValueError('missing release file: ' + name)
+    return path
 
 
 def tracked_files(root):
-    """Repository files covered by the manifest (the manifest cannot contain itself)."""
-    files = []
-    for path in sorted(root.rglob("*")):
-        rel = path.relative_to(root)
-        if path.is_file() and not EXCLUDED_DIRS.intersection(rel.parts) and not rel.suffix == ".pyc":
-            if rel.as_posix() != MANIFEST:
-                files.append(rel.as_posix())
-    return files
+    """Explicit reviewed publication allowlist, not a worktree scan or Git index."""
+    values = json.loads(safe_file(root, ALLOWLIST).read_text(encoding='utf-8'))
+    if not isinstance(values, list) or not all(isinstance(p, str) for p in values):
+        raise ValueError('allowlist must be a list of strings')
+    if len(set(values)) != len(values) or MANIFEST in values or not {ALLOWLIST, VALIDATION}.issubset(values):
+        raise ValueError('invalid release allowlist')
+    for name in values:
+        safe_file(root, name)
+    return sorted(values)
+
+
+def check_git_inventory(root, names):
+    """On a Git checkout, require the staged index to match the approved list."""
+    if not (root / ".git").exists():
+        return
+    result = subprocess.run(["git", "ls-files", "--cached", "-z"], cwd=root, capture_output=True, check=True)
+    indexed = set(result.stdout.decode("utf-8").rstrip("\0").split("\0"))
+    if indexed != set(names) | {MANIFEST}:
+        raise ValueError("Git index differs from release allowlist; review and stage approved paths first")
 
 
 def sha256_file(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run(cmd, cwd, env=None):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env)
+def manifest_for(root):
+    return {p: sha256_file(safe_file(root, p)) for p in tracked_files(root)}
 
 
-def clean_run(index):
-    env = dict(os.environ, AI_DEV_EVIDENCE_REFRESH="1")
-    with tempfile.TemporaryDirectory() as tmp:
-        work = Path(tmp) / "repo"
-        shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(*EXCLUDED_DIRS, "*.pyc"))
-        tests = run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], work, env)
-        ran = re.search(r"Ran (\d+) test", tests.stderr)
-        skipped = re.search(r"skipped=(\d+)", tests.stderr)
-        out = Path(tmp) / "out"
-        positive = run([sys.executable, "run_example.py", "--out", str(out)], work)
-        negative = run([sys.executable, "run_example.py", "--out", str(Path(tmp) / "neg"), "--negative"], work)
-        report = json.loads((out / "result.json").read_text()) if positive.returncode == 0 else None
-        candidate = (out / "v2.json").read_bytes() if positive.returncode == 0 else b""
-    return {
-        "clean_run": index,
-        "unit_tests_exit": tests.returncode,
-        "unit_tests_ran": int(ran.group(1)) if ran else 0,
-        "unit_tests_skipped": int(skipped.group(1)) if skipped else 0,
-        "positive_exit": positive.returncode,
-        "corrupt_negative_exit": negative.returncode,
-        "report": report,
-    }, hashlib.sha256(candidate).hexdigest()
+def source_digest(manifest):
+    sources = {p: h for p, h in manifest.items() if p != VALIDATION}
+    return hashlib.sha256(json.dumps(sources, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def doc_stats(root):
-    pages = [p for p in tracked_files(root) if p.endswith(".md")]
-    texts = {p: (root / p).read_text(encoding="utf-8") for p in pages}
-    bilingual = [p for p, t in texts.items() if 'id="zh-tw"' in t and 'id="english"' in t]
-    forms = [p for p in pages if p.startswith("templates/PROJECT-INTAKE.")]
-    fields = {p: len(re.findall(r"^\| \d+\. ", texts[p], re.M)) for p in forms}
-    return {
-        "documentation_pages": len(pages),
-        "bilingual_pages": len(bilingual),
-        "separate_language_forms": len(forms),
-        "intake_fields_per_form": fields,
-        "overlay_files": [p for p in ("AGENTS.md", "AGENTS.zh-TW.md") if (root / p).exists()],
-    }
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+
+
+def copy_release(root, dest):
+    for name in tracked_files(root):
+        target = dest / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(safe_file(root, name), target)
+
+
+def run(cmd, cwd):
+    env = dict(os.environ)
+    env.pop('AI_DEV_EVIDENCE_REFRESH', None)
+    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env)
+    if result.returncode and result.stderr:
+        print(result.stderr[-4000:], file=sys.stderr)
+    return result
+
+
+def unit_tests(root, *flags):
+    proc = run([sys.executable, '-m', 'scripts.run_tests', *flags], root)
+    counts = json.loads(proc.stdout)
+    return {'exit': proc.returncode, **counts}
+
+
+def tests_passed(counts, expected_skips=0):
+    keys = ('exit', 'ran', 'passed', 'skipped', 'failures', 'errors', 'expected_failures', 'unexpected_successes')
+    if not isinstance(counts, dict) or any(type(counts.get(k)) is not int or counts[k] < 0 for k in keys):
+        return False
+    return (counts['exit'] == 0 and counts['ran'] > 0 and counts['skipped'] == expected_skips
+            and counts['passed'] + expected_skips == counts['ran']
+            and not any(counts[k] for k in keys[4:]))
+
+
+def clean_run(root, out, index):
+    tests = unit_tests(root, '--skip-manifest')
+    positive = run([sys.executable, 'run_example.py', '--out', str(out / 'positive')], root)
+    negative = run([sys.executable, 'run_example.py', '--out', str(out / 'negative'), '--negative'], root)
+    report = None
+    candidate = None
+    if positive.returncode == 0:
+        report = json.loads((out / 'positive' / 'result.json').read_text())
+        candidate = sha256_file(out / 'positive' / 'v2.json')
+    return {'clean_run': index, 'unit_tests': tests, 'positive_exit': positive.returncode,
+            'corrupt_negative_exit': negative.returncode, 'report': report, 'candidate_sha256': candidate}, candidate
+
+
+def clean_gate(runs, candidates):
+    if (not isinstance(runs, (list, tuple)) or not isinstance(candidates, (list, tuple))
+            or len(runs) != 2 or len(candidates) != 2
+            or any(not isinstance(c, str) or not re.fullmatch(r'[0-9a-f]{64}', c) for c in candidates)
+            or candidates[0] != candidates[1]):
+        return False
+    return all(isinstance(r, dict) and tests_passed(r.get('unit_tests'), 1)
+               and r.get('positive_exit') == 0 and r.get('corrupt_negative_exit') == 2
+               and r.get('candidate_sha256') == c and isinstance(r.get('report'), dict)
+               and r['report'].get('candidate_sha256') == c and r['report'].get('rollback_equal') is True
+               for r, c in zip(runs, candidates))
+
+
+def verify_saved_evidence(root):
+    try:
+        manifest = manifest_for(root)
+        if json.loads(safe_file(root, MANIFEST).read_text(encoding='utf-8')) != manifest:
+            return False
+        validation = json.loads(safe_file(root, VALIDATION).read_text(encoding='utf-8'))
+        if not isinstance(validation, dict):
+            return False
+        runs = validation.get('clean_runs')
+        if not isinstance(runs, list) or not all(isinstance(r, dict) for r in runs):
+            return False
+        candidates = [r.get('candidate_sha256') for r in runs]
+        return (validation.get('all_checks_passed') is True
+                and validation.get('candidate_builds_equal') is True
+                and validation.get('source_files_sha256') == source_digest(manifest)
+                and validation.get('version') == (root / 'VERSION').read_text().strip()
+                and clean_gate(runs, candidates)
+                and validation.get('candidate_sha256') == candidates[0]
+                and tests_passed(validation.get('post_manifest_full_suite')))
+    except (ValueError, OSError, TypeError):
+        return False
 
 
 def main():
-    runs, candidates = zip(*(clean_run(i) for i in (1, 2)))
-    ok = all(r["unit_tests_exit"] == 0 and r["positive_exit"] == 0 and r["corrupt_negative_exit"] == 2 for r in runs)
-    validation = {
-        "scope": "synthetic-local-only",
-        "version": (ROOT / "VERSION").read_text().strip(),
-        "generated_by": "scripts/refresh_evidence.py",
-        "python_version": sys.version.split()[0],
-        "clean_runs": list(runs),
-        "all_checks_passed": ok,
-        "candidate_builds_equal": len(set(candidates)) == 1,
-        "candidate_sha256": candidates[0],
-        "real_deployment": False,
-        "external_ci": "not_configured",
-        "independent_review": "not_performed",
-        **doc_stats(ROOT),
-    }
-    (ROOT / "evidence" / "validation.json").write_text(json.dumps(validation, indent=2, ensure_ascii=False) + "\n")
-    manifest = {p: sha256_file(ROOT / p) for p in tracked_files(ROOT)}
-    (ROOT / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n")
-    check = run([sys.executable, "-m", "unittest", "tests.test_hardening.EvidenceTests"], ROOT)
-    print(json.dumps({"all_checks_passed": ok, "manifest_files": len(manifest), "manifest_check_exit": check.returncode}))
-    return 0 if ok and check.returncode == 0 else 1
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true', help='verify sealed evidence, without rerunning tests')
+    args = parser.parse_args()
+    check_git_inventory(ROOT, tracked_files(ROOT))
+    if args.check:
+        ok = verify_saved_evidence(ROOT)
+        print(json.dumps({'all_checks_passed': ok, 'mode': 'saved-evidence-check'}))
+        return 0 if ok else 1
+    initial = manifest_for(ROOT)
+    with tempfile.TemporaryDirectory() as tmp:
+        temp = Path(tmp)
+        runs, candidates = [], []
+        for i in (1, 2):
+            work = temp / f'repo{i}'
+            copy_release(ROOT, work)
+            if manifest_for(work) != initial:
+                raise ValueError('release snapshot differs from source')
+            result, candidate = clean_run(work, temp / f'out{i}', i)
+            if manifest_for(work) != initial:
+                raise ValueError('test mutated release snapshot')
+            runs.append(result)
+            candidates.append(candidate)
+        equal = candidates[0] is not None and candidates[0] == candidates[1]
+        ok = clean_gate(runs, candidates)
+        if not ok:
+            print(json.dumps({'all_checks_passed': False, 'candidate_builds_equal': equal, 'clean_runs': runs}))
+            return 1
+        stage = temp / 'repo1'
+        validation = {'scope': 'synthetic-local-only', 'version': (stage / 'VERSION').read_text().strip(),
+                      'generated_by': 'scripts/refresh_evidence.py', 'python_version': sys.version.split()[0],
+                      'clean_runs': runs, 'candidate_builds_equal': equal, 'candidate_sha256': candidates[0],
+                      'source_files_sha256': source_digest(initial),
+                      'all_checks_passed': False, 'real_deployment': False, 'external_ci': 'not_configured',
+                      'independent_review': 'not_performed'}
+        # First seal, then run the entire suite (including manifest) with no skips.
+        write_json(stage / VALIDATION, validation)
+        write_json(stage / MANIFEST, manifest_for(stage))
+        full = unit_tests(stage)
+        validation['post_manifest_full_suite'] = full
+        if not tests_passed(full):
+            print(json.dumps({'all_checks_passed': False, 'post_manifest_full_suite': full}))
+            return 1
+        # Recording the full-suite result changes validation bytes. Seal again and
+        # verify this final seal before replacing the root evidence. The final check
+        # is printed, not embedded in the file it verifies (no self-reference).
+        validation['all_checks_passed'] = True
+        write_json(stage / VALIDATION, validation)
+        write_json(stage / MANIFEST, manifest_for(stage))
+        sealed = unit_tests(stage, '--manifest-only')
+        if not tests_passed(sealed) or not verify_saved_evidence(stage) or manifest_for(ROOT) != initial:
+            print(json.dumps({'all_checks_passed': False, 'final_seal_check': sealed}))
+            return 1
+        check_git_inventory(ROOT, tracked_files(ROOT))
+        safe_file(ROOT, VALIDATION)
+        if (ROOT / MANIFEST).is_symlink():
+            raise ValueError('manifest cannot be a symlink')
+        for name in (VALIDATION, MANIFEST):
+            dest = ROOT / name
+            with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as f:
+                f.write((stage / name).read_bytes())
+                pending = Path(f.name)
+            os.replace(pending, dest)
+        final = unit_tests(ROOT, '--manifest-only')
+        ok = tests_passed(final) and verify_saved_evidence(ROOT)
+        if not ok:
+            validation['all_checks_passed'] = False
+            validation['failure'] = 'final root seal check failed; evidence must be regenerated'
+            write_json(ROOT / VALIDATION, validation)
+        print(json.dumps({'all_checks_passed': ok, 'manifest_files': len(manifest_for(ROOT)),
+                          'final_seal_check': final}))
+        return 0 if ok else 1
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     raise SystemExit(main())

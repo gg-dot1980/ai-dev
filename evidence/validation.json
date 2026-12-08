@@ -1,65 +1,46 @@
 {
-  "scope": "synthetic-local-only",
-  "version": "0.1.3",
-  "generated_by": "scripts/refresh_evidence.py",
-  "python_version": "3.13.18",
-  "clean_runs": [
-    {
-      "clean_run": 1,
-      "unit_tests_exit": 0,
-      "unit_tests_ran": 17,
-      "unit_tests_skipped": 1,
-      "positive_exit": 0,
-      "corrupt_negative_exit": 2,
-      "report": {
-        "schema": 1,
-        "scope": "synthetic-local-only",
-        "state": "SIMULATED_ROLLBACK_VERIFIED",
-        "baseline_sha256": "2fd4bc4e0db35d07e337da956d6b1ab89df6e9bef4cba869c612278021ff431a",
-        "candidate_sha256": "91b831aec4d88ec160680ed594798a59de25af0cd93e3ad4de08bc3aac3d30ab",
-        "rollback_equal": true,
-        "real_deployment": false,
-        "browser_e2e": "not_run",
-        "independent_review_gate": "not_configured",
-        "publication_authorized": false
-      }
+  "scope": "pending-exact-snapshot-validation",
+  "version": "0.1.4",
+  "all_checks_passed": false,
+  "reason": "GitHub clone unavailable in local runtime; executable fixture and remote document structure checked separately, exact candidate refresh not yet run",
+  "local_fixture": {
+    "scope": "exact executable code, synthetic documents and reduced release inventory; not release acceptance",
+    "python_version": "3.13.5",
+    "two_clean_runs": {
+      "each": {
+        "ran": 28,
+        "passed": 27,
+        "skipped": 1,
+        "failures": 0,
+        "errors": 0,
+        "positive_exit": 0,
+        "negative_exit": 2
+      },
+      "candidate_builds_equal": true,
+      "candidate_sha256": "91b831aec4d88ec160680ed594798a59de25af0cd93e3ad4de08bc3aac3d30ab"
     },
-    {
-      "clean_run": 2,
-      "unit_tests_exit": 0,
-      "unit_tests_ran": 17,
-      "unit_tests_skipped": 1,
-      "positive_exit": 0,
-      "corrupt_negative_exit": 2,
-      "report": {
-        "schema": 1,
-        "scope": "synthetic-local-only",
-        "state": "SIMULATED_ROLLBACK_VERIFIED",
-        "baseline_sha256": "2fd4bc4e0db35d07e337da956d6b1ab89df6e9bef4cba869c612278021ff431a",
-        "candidate_sha256": "91b831aec4d88ec160680ed594798a59de25af0cd93e3ad4de08bc3aac3d30ab",
-        "rollback_equal": true,
-        "real_deployment": false,
-        "browser_e2e": "not_run",
-        "independent_review_gate": "not_configured",
-        "publication_authorized": false
-      }
+    "post_manifest_full_suite": {
+      "ran": 28,
+      "passed": 28,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    },
+    "final_seal_check_exit": 0,
+    "fixture_saved_evidence_check_exit": 0,
+    "executable_sha256": {
+      "scripts/refresh_evidence.py": "a8fb0b67397eb76cb2593494bc7986bafc48c40dd6623ecf4c054d6fa64ae616",
+      "scripts/run_tests.py": "731754bd205fbccd8d08cbb7dcaa7007dc1666ec959f59c6a2b249a81dee48a6",
+      "tests/test_hardening.py": "9a12fb43690de7e0f6526e1731ccb698bc8b066ccb0d4969d7a259c1ac36a631",
+      "core/artifact.py": "48411331e32e7fcd689700ac11e1d4b18f7923d2ea2102ba9dd25cd338c54bfa",
+      "adapters/simulated.py": "7822c71b2165b49de11fc5adede3fba9e43f4f7fec1e15ff3b44be260e6b89c8",
+      "run_example.py": "1cf50ca87eee0403a701a1d9fa7086c29c35c7e861be08308afc6a085da568c9",
+      "tests/test_workflow.py": "8dfb703619931fa304af2617176d1dc78244fdf4edb02d4e2b4a4b47cca48a53"
     }
-  ],
-  "all_checks_passed": true,
-  "candidate_builds_equal": true,
-  "candidate_sha256": "91b831aec4d88ec160680ed594798a59de25af0cd93e3ad4de08bc3aac3d30ab",
+  },
+  "remote_doc_rule_id_structure_check": "passed",
   "real_deployment": false,
   "external_ci": "not_configured",
   "independent_review": "not_performed",
-  "documentation_pages": 12,
-  "bilingual_pages": 8,
-  "separate_language_forms": 2,
-  "intake_fields_per_form": {
-    "templates/PROJECT-INTAKE.en.md": 8,
-    "templates/PROJECT-INTAKE.zh-TW.md": 8
-  },
-  "overlay_files": [
-    "AGENTS.md",
-    "AGENTS.zh-TW.md"
-  ]
+  "required_next": "Run python3 scripts/refresh_evidence.py and --check on a clean exact candidate checkout; commit generated evidence; rerun full suite; obtain independent review."
 }
