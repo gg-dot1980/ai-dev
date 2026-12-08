@@ -58,6 +58,18 @@ def check_git_inventory(root, names):
         raise ValueError("Git index differs from release allowlist; review and stage approved paths first")
 
 
+def git_source(root, names):
+    """Informational provenance: HEAD commit and whether approved non-evidence files match it."""
+    if not (root / '.git').exists():
+        return {'source_commit': None, 'source_matches_commit': None}
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True)
+    if head.returncode:
+        return {'source_commit': None, 'source_matches_commit': None}
+    sources = [n for n in names if n != VALIDATION]
+    diff = subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', *sources], cwd=root)
+    return {'source_commit': head.stdout.strip(), 'source_matches_commit': diff.returncode == 0}
+
+
 def sha256_file(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -187,7 +199,7 @@ def main():
         validation = {'scope': 'synthetic-local-only', 'version': (stage / 'VERSION').read_text().strip(),
                       'generated_by': 'scripts/refresh_evidence.py', 'python_version': sys.version.split()[0],
                       'clean_runs': runs, 'candidate_builds_equal': equal, 'candidate_sha256': candidates[0],
-                      'source_files_sha256': source_digest(initial),
+                      'source_files_sha256': source_digest(initial), **git_source(ROOT, tracked_files(ROOT)),
                       'all_checks_passed': False, 'real_deployment': False, 'external_ci': 'not_configured',
                       'independent_review': 'not_performed'}
         # First seal, then run the entire suite (including manifest) with no skips.

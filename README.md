@@ -1,4 +1,4 @@
-> **ChatGPT Work branch / 專用分支**: Read [AGENTS.md](AGENTS.md) and the mandatory [English shared core](docs/SHARED-CORE.en.md); load detailed English guides as needed; [繁體中文參考](AGENTS.zh-TW.md). Shared toolkit baseline is v0.1.4. No CI, merge or deployment permission is implied.
+> **ChatGPT Work branch / 專用分支**: Read [AGENTS.md](AGENTS.md) and the mandatory [English shared core](docs/SHARED-CORE.en.md); load detailed English guides as needed; [繁體中文參考](AGENTS.zh-TW.md). Work-branch toolkit candidate v0.1.4; pinned shared core is main v0.1.2 (cb26080). No CI, merge or deployment permission is implied.
 
 [繁體中文](#zh-tw) | [English](#english)
 
