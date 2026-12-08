@@ -1,0 +1,13 @@
+{
+  "id": "chatgpt-work",
+  "version": "1.1.1",
+  "entry": "AGENTS.md",
+  "human_reference": "AGENTS.zh-TW.md",
+  "core_version": "0.1.5",
+  "default_language": "en",
+  "cross_profile_access": "on-demand",
+  "guides": [
+    "WORKFLOW.en.md",
+    "WORKFLOW.zh-TW.md"
+  ]
+}

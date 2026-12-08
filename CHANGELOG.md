@@ -4,13 +4,19 @@
 
 # 變更紀錄
 
+## 0.1.5 — 多 AI 框架候選
+
+- 共用核心單一來源、獨立 Work 1.1.1 與 Claude 1.0.0 Profile、語言分檔、Registry 與跨 AI 學習。
+- 所有 AI 採 PR-only，禁止直接推送正式分支及自行合併；僅獲授權任務分支準備 Draft PR，擁有者合併。
+- 保留既有驗收程式與測試，調整 Profile 結構測試及發布清單；新候選證據待執行，未宣稱通過。
+
 ## 0.1.4 — 2026-12-08 (Work 分支候選)
 
 - 雙次候選摘要一致、預期測試計數、零跳過完整測試與封存證據改為強制 gate；新增 --check 及結構化計數。
 - 使用明確發布白名單與 Git 追蹤清單核對，拒絕不安全路徑、symlink 及未批准檔案；不掃描未追蹤資料。
 - 證據新增 source_commit 與 source_matches_commit（資訊性來源追溯）；CORE-SOURCE.json 固定兩語核心規則正規化摘要，並以離線測試核對快照未偏離上游；README 區分 Work 分支版本與固定共用核心版本；提交於確切候選重跑產生的通過證據。
 - Work overlay v1.1：精簡英文入口、固定上游核心、依需要讀工作流／測試／發布文件；中英文 Rule ID 結構測試不等於語意審查。
-- 本機隔離程式／合成文件測試 28/28 通過；完整遠端候選 checkout 的證據待重新執行。禁止以待執行資料當作通過證據。未合併、未部署、未設定 CI。
+- 本機隔離程式／合成文件測試 28/28 通過；該 Work 候選後由 PR #3 補足完整 checkout 驗證。禁止以待執行資料當作通過證據。未合併、未部署、未設定 CI。
 
 ## 0.1.3 — 2026-12-08
 
@@ -51,13 +57,19 @@
 
 # Changelog
 
+## 0.1.5 — multi-AI framework candidate
+
+- Canonical core, separate Work 1.1.1 and Claude 1.0.0 profiles, paired languages, registry and cross-AI learning.
+- All AI use PR-only: no direct formal-branch pushes or AI merges; authorized task branches prepare Draft PRs, owner merges.
+- Preserve existing evidence runner and regressions; adapt profile structure tests and release inventory. Exact candidate evidence pending; no pass claimed.
+
 ## 0.1.4 — 2026-12-08 (Work branch candidate)
 
 - Require equal candidate digests, expected test counts, a no-skip full suite and sealed evidence; add --check and structured counts.
 - Use an explicit release allowlist and Git index reconciliation. Reject unsafe paths, symlinks and unapproved files; never scan untracked data.
 - Evidence records source_commit and source_matches_commit (informational provenance). CORE-SOURCE.json pins normalized digests of both core-rule snapshots, checked offline by a test. README distinguishes the Work-branch version from the pinned shared core. Commit passing evidence regenerated on the exact candidate.
 - Work overlay v1.1: compact English entry, pinned upstream core and on-demand workflow/testing/release guides; matching rule IDs check structure, not translation semantics.
-- Local executable/synthetic-document fixture passed 28/28 tests; exact remote candidate checkout evidence still requires execution. Pending evidence cannot pass. No merge, deployment or CI configuration.
+- Local executable/synthetic-document fixture passed 28/28 tests; the Work candidate subsequently received full checkout verification in PR #3. Pending evidence cannot pass. No merge, deployment or CI configuration.
 
 ## 0.1.3 — 2026-12-08
 

@@ -1,0 +1,14 @@
+{
+  "core_version": "0.1.5",
+  "default_language": "en",
+  "profiles": [
+    {
+      "id": "chatgpt-work",
+      "manifest": "profiles/chatgpt-work/PROFILE.json"
+    },
+    {
+      "id": "claude-code",
+      "manifest": "profiles/claude-code/PROFILE.json"
+    }
+  ]
+}

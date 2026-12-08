@@ -1,16 +1,14 @@
-> **ChatGPT Work branch / 專用分支**: Read [AGENTS.md](AGENTS.md) and the mandatory [English shared core](docs/SHARED-CORE.en.md); load detailed English guides as needed; [繁體中文參考](AGENTS.zh-TW.md). Work-branch toolkit candidate v0.1.4; pinned shared core is main v0.1.2 (cb26080). No CI, merge or deployment permission is implied.
-
 [繁體中文](#zh-tw) | [English](#english)
 
 <a id="zh-tw"></a>
 
-# AI 開發工作流 v0.1.4 POC
+# AI 開發工作流 v0.1.5 POC
 
-這是提出公開 Draft PR 審查的 v0.1.4 候選概念驗證（POC），尚未核准合併或發布。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
+這是提出公開 Draft PR 審查的 v0.1.5 候選概念驗證（POC），尚未核准合併或發布。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
 
 ## 新專案啟動表
 
-複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。僅這兩份表格依明確要求分語言存放，其餘共用文件仍採同頁雙語；chatgpt-work 分支的專用規範另依使用者授權分檔。
+複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。執行指引與表格可依語言分檔，其他共用頁維持雙語。
 
 ## 零相依套件示例
 
@@ -28,9 +26,9 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 示例建立固定 JSON 產物與 SHA-256，模擬基線→候選→基線。任何摘要、schema、授權或健康檢查失敗都不切換 active 狀態。傳入 `authorized=True` 只是單元測試情境，不是身分驗證或遠端權限控制。摘要證明內容一致，不證明來源可信；真實部署的預期摘要必須由獨立可信 CI 證據取得。
 
-## Work 專用規範
+## AI 專屬指引
 
-英文入口與必讀核心分開：[AGENTS.md](AGENTS.md)、[核心](docs/SHARED-CORE.en.md)。依任務讀取 [工作流](docs/WORKFLOW.en.md)、[測試](docs/TESTING.en.md)、[發布](docs/RELEASE.en.md)。中文參考：[入口](AGENTS.zh-TW.md)、[核心](docs/SHARED-CORE.zh-TW.md)、[工作流](docs/WORKFLOW.zh-TW.md)、[測試](docs/TESTING.zh-TW.md)、[發布](docs/RELEASE.zh-TW.md)。上游固定來源見 [CORE-SOURCE.json](docs/CORE-SOURCE.json)。
+所有正式規範統一至 main（本 PR 尚待合併）。先讀 [共用入口](AGENTS.md)、[核心](docs/CORE.zh-TW.md)，再選 [Work](profiles/chatgpt-work/AGENTS.md) 或 [Claude](profiles/claude-code/CLAUDE.md)；中文參考見各 Profile。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支、不自行合併；擁有者決定並執行合併。
 
 ## 目錄
 
@@ -56,7 +54,7 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 每個增量 patch 同步修改程式、固定測試、合成證據與 [CHANGELOG](CHANGELOG.md)，更新 [VERSION](VERSION)。保留原失敗案例，對相同來源 SHA 重新驗證；未測項不能列為通過。使用 Draft PR 進行審查，發布前核對授權範圍與遠端內容。
 
-共用 Markdown 頁保留中英文導覽；Work 專屬規範與核心快照依授權分檔；程式與 JSON 維持單一來源。
+共用 Markdown 頁保留中英文導覽；核心及各 AI 執行指引依語言分檔；程式與 JSON 維持單一來源。
 
 
 ## 共用協作基準與採用方式
@@ -77,13 +75,13 @@ AI 啟動新專案時（不是單純瀏覽或維護既有專案），必須向�
 
 <a id="english"></a>
 
-# AI Development Workflow v0.1.4 POC
+# AI Development Workflow v0.1.5 POC
 
-This v0.1.4 proof-of-concept candidate is proposed for review in a public Draft PR, not approved for merge or release. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
+This v0.1.5 proof-of-concept candidate is proposed for review in a public Draft PR, not approved for merge or release. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
 
 ## New project kickoff form
 
-Copy a blank form: [Traditional Chinese](templates/PROJECT-INTAKE.zh-TW.md) / [English](templates/PROJECT-INTAKE.en.md). The first five fields suffice for a draft; confirm the rest before relevant actions. Reuse known information, omit secrets and do not infer publication rights from a completed form. These forms are separated by language; other shared documentation remains bilingual on the same page. The chatgpt-work branch has a separate authorized language split for its execution overlay.
+Copy a blank form: [Traditional Chinese](templates/PROJECT-INTAKE.zh-TW.md) / [English](templates/PROJECT-INTAKE.en.md). The first five fields suffice for a draft; confirm the rest before relevant actions. Reuse known information, omit secrets and do not infer publication rights from a completed form. Execution guides and forms may be paired language files; other shared pages remain bilingual.
 
 ## Dependency-free example
 
@@ -101,9 +99,9 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 The example builds fixed JSON artifacts and SHA-256 digests, then simulates baseline → candidate → baseline. Digest, schema, authorization or health-check failures must not switch active state. `authorized=True` represents test-scenario permission, not authentication or remote access control. A digest demonstrates content equality, not trusted provenance; a real deployment must obtain its expected digest from independently trusted CI evidence.
 
-## Work-specific guidance
+## AI profiles
 
-Read [AGENTS.md](AGENTS.md) and the [mandatory English core](docs/SHARED-CORE.en.md); load [workflow](docs/WORKFLOW.en.md), [testing](docs/TESTING.en.md) and [release](docs/RELEASE.en.md) as needed. The Traditional Chinese counterparts are [entry](AGENTS.zh-TW.md), [core](docs/SHARED-CORE.zh-TW.md), [workflow](docs/WORKFLOW.zh-TW.md), [testing](docs/TESTING.zh-TW.md) and [release](docs/RELEASE.zh-TW.md). See the [upstream pin](docs/CORE-SOURCE.json).
+All official guidance belongs on main after owner-approved merge. Read [entry](AGENTS.md), [core](docs/CORE.en.md), then [Work](profiles/chatgpt-work/AGENTS.md) or [Claude](profiles/claude-code/CLAUDE.md). Select via [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; no direct formal-branch pushes or AI merges. Owner performs merges.
 
 ## Layout
 
@@ -127,7 +125,7 @@ Read the current specification, source commit, evidence and limitations, then ob
 
 ## Subsequent patches
 
-Each incremental patch must synchronize code, fixed tests, synthetic evidence and [CHANGELOG](CHANGELOG.md), and update [VERSION](VERSION). Retain failure cases and revalidate against the same source SHA. Untested items cannot be marked passed. Use Draft PR review, then verify authorization scope and remote contents before publication. Shared documentation retains bilingual navigation; Work overlay and core snapshots are paired language files by explicit authorization. Code and JSON remain single-source.
+Each incremental patch must synchronize code, fixed tests, synthetic evidence and [CHANGELOG](CHANGELOG.md), and update [VERSION](VERSION). Retain failure cases and revalidate against the same source SHA. Untested items cannot be marked passed. Use Draft PR review, then verify authorization scope and remote contents before publication. Shared documentation retains bilingual navigation; canonical core and AI execution guides are paired language files. Code and JSON remain single-source.
 
 
 ## Shared collaboration baseline and adoption

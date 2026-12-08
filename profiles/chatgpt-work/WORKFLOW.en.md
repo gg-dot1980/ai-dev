@@ -1,9 +1,9 @@
-# Work workflow details v1.1
+# Work workflow details v1.1.1
 
-Read relevant sections when the task requires detail. Testing is in TESTING.en.md; releases in RELEASE.en.md. Mandatory shared core remains separate.
+Read relevant sections when the task requires detail. Testing is in ../../docs/TESTING.en.md; releases in ../../docs/RELEASE.en.md. Mandatory shared core remains separate.
 
 ## [D01] Startup and authority
-- [D01.01] Read this file, the adopting project's local instructions, relevant specification, current authorization, and latest handoff. Read only relevant English sections of shared documents; use templates/PROJECT-INTAKE.en.md for new projects.
+- [D01.01] Read this file, the adopting project's local instructions, relevant specification, current authorization, and latest handoff. Read only relevant English sections of shared documents; use ../../templates/PROJECT-INTAKE.en.md for new projects.
 - [D01.02] Record the pinned workflow commit, project baseline, build/test commands, acceptance thresholds, allowed environments, roles, deployment and rollback procedure. Keep project-specific information in that project's repository, not this public toolkit.
 - [D01.03] For new projects (not routine maintenance), present all eight intake questions or known answers for confirmation. Ask only missing/unconfirmed items. Confirm 1–5 before scope/POC or implementation approval; 6–8 may be TBD until the corresponding repository, sharing, merge or deployment action. Do not infer permission.
 - [D01.04] One primary executor per task; independent review for release. Respect explicit scope. Do not create schedules, change permissions, enable CI, push, merge or deploy without applicable authorization. Separate permissions for public push, merge, staging and production.
@@ -26,7 +26,7 @@ Read relevant sections when the task requires detail. Testing is in TESTING.en.m
 - [D03.04] Run focused tests, then required full regression, security and compatibility checks at the release candidate. Distinguish baseline failures, new failures and untested scope. Never weaken tests or change product semantics to make tests pass.
 - [D03.05] For retired features, check dead routes, code, tests, assets, cache and migration paths. For nonfunctional refactors, compare build artifacts or assert behavioral equivalence.
 - [D03.06] Record exact commit, artifact digest, commands, results, known limitations and rollback plan. Request independent review; do not equate self-review or green CI with independent approval.
-- [D03.07] Only after release gate and explicit applicable authorization, merge/deploy and verify target version and health. Avoid deploying each small trial. Keep simulation, HTTP, browser, performance and release evidence separate.
+- [D03.07] After release gate and explicit authorization, prepare the PR for owner merge; deployment is a separate authorized task with version and health verification. Avoid deploying each small trial. Keep simulation, HTTP, browser, performance and release evidence separate.
 - [D03.08] Save a concise handoff/checkpoint on interruption: baseline/head, changes, evidence paths, failures, next action and unresolved permissions. Resume from changed evidence, not the entire conversation.
 
 ## [D05] Context and repository organization
@@ -39,4 +39,4 @@ Read relevant sections when the task requires detail. Testing is in TESTING.en.m
 - [D06.04] Example applications (generic): puzzle engines -> seeded batch generation and API state tests; game controllers -> fixed-seed batches and frame statistics; data services -> completeness/formula checks; maps -> coordinate and distance tests; builds -> cached builds and bounded compiler-error excerpts.
 
 ## [D07] Maintenance
-- [D07.01] All paired English/Traditional Chinese Work and core documents must be maintained together in one commit on the Work branch. Stable IDs must correspond; independent semantic review is still required. English is the Work execution entry point; Chinese is the human reference. This branch-specific separation is an explicit exception to the shared baseline's same-page bilingual documentation policy; all other shared rules remain intact. Shared code/data remain single-source. Keep this overlay version separate from the shared toolkit version; do not merge it into main without explicit authorization.
+- [D07.01] Maintain paired profile documents together with stable IDs and independent semantic review. English is the execution entry, Chinese the human reference. Keep profile versions independent. All official guidance belongs on main through owner-approved PRs; AI must not merge or directly update formal branches.

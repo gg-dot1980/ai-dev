@@ -1,14 +1,8 @@
-# ChatGPT Work development workflow v1.1
+# ai-dev — multi-AI development framework
 
-Work-branch toolkit candidate v0.1.4. English execution entry; read the Chinese counterpart only on request.
-
-- [W01] Read the mandatory [English shared core](docs/SHARED-CORE.en.md) and applicable project instructions. Record the pinned core, baseline, scope, acceptance and authorization. For new projects use the [English intake form](templates/PROJECT-INTAKE.en.md); confirm all eight items or known answers as required by the core.
-- [W02] Correctness, safety, compatibility and required coverage come first. Use model reasoning for design, code, decisions, root causes and review; scripts handle repeatable execution, testing, measurement and statistics.
-- [W03] Read only relevant files, changed evidence, diffs and handoff. Prefer deterministic batch tests, DOM assertions and bounded failure summaries; use screenshots only for visual decisions or unexplained failures. Never weaken acceptance to save tokens.
-- [W04] One primary executor. Define measurable acceptance, reproduce defects, make the smallest coherent change, run targeted and full required regression tests, and preserve exact source, commands, results, limitations and rollback evidence. Use the [workflow details](docs/WORKFLOW.en.md) as needed.
-- [W05] For tests or evidence changes, read [testing rules](docs/TESTING.en.md). For toolkit changes, regenerate and check sealed evidence; unequal builds, unexpected skips, failed checks and stale evidence block acceptance. Do not hand-edit passing evidence.
-- [W06] For any release, read [release rules](docs/RELEASE.en.md). No public push, merge, CI changes, schedule, permission change or deployment without applicable authorization. Independent review and exact-version health/rollback checks remain required. Never publish secrets, private identifiers or real user data.
-- [W07] Report meaningful progress, failed/untested items and actual acceptance status. Save compact handoffs. Record actual token/cost only when available. Preserve fixed/failing samples; do not blindly retry identical failures.
-- [W08] Maintain English/Traditional Chinese counterparts in the same commit with stable rule IDs. IDs verify structure only, not translation meaning. Review upstream core changes during toolkit maintenance and before release; no automatic synchronization or merge into main.
-
-This overlay is not a runtime control, access grant or release approval. The shared core is separately pinned in docs/CORE-SOURCE.json; its security and authorization rules cannot be weakened by this overlay.
+- [A01] Read [the mandatory English shared core](docs/CORE.en.md), the applicable project instructions and current task authorization. English only by default; [Traditional Chinese reference](AGENTS.zh-TW.md).
+- [A02] Select the explicitly requested profile from [profiles/REGISTRY.json](profiles/REGISTRY.json): [ChatGPT Work](profiles/chatgpt-work/AGENTS.md) or [Claude Code](profiles/claude-code/CLAUDE.md). If no profile is known, use the shared core alone; do not guess model identity or privileges.
+- [A03] Apply shared core, selected profile, project overlay and task scope together. Profiles may strengthen but not weaken shared requirements. Resolve conflicts before affected actions.
+- [A04] Read [testing](docs/TESTING.en.md) for validation and [release](docs/RELEASE.en.md) before publication. Consult other profiles and [research](research/README.en.md) only when relevant.
+- [A05] PR-only: AI may create commits solely on an explicitly authorized task branch to prepare or update a PR. Never directly push or update a formal branch, merge a PR, delete branches, change permissions, enable CI or deploy autonomously. The owner decides and performs merges. No implicit authorization.
+- [A06] Maintain paired English/Traditional Chinese rules together. Keep shared code and data single-source. Record the exact framework commit and profile version in adopting projects. This framework grants no privileges and is not a platform-enforced control.
