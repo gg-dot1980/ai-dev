@@ -14,5 +14,6 @@
 - [CL10] (refines R04) 可由全新上下文的 subagent 或另一個 session 審查同一 head SHA 作為第二道檢查，須標示為 AI 審查；不得將其或任何自評稱為獨立核准。
 - [CL11] (refines C05) 受限環境（網路白名單、API 限制）中被擋下的檢查記為未測並寫明原因。不得繞過限制，也不得把被擋下的檢查回報為通過。
 - [CL12] (adds) 以使用者的語言回覆。
+- [CL13] (maps R05) 獲明確授權合併指定 PR 時，經 API 讀取該 PR，核對 Repository、編號、base、head SHA、Draft 狀態、審查與驗收狀態及可合併性。合併時固定已審查的 head（GitHub：`PUT /repos/{owner}/{repo}/pulls/{n}/merge` 帶入 `sha=<已審查 head>`），head 改變時合併即被拒絕。完成後確認合併狀態、合併 commit 及目標分支 head。不得使用管理員繞過，也不得合併其他 PR。
 
 本 Profile 不控制執行環境，也不授予存取或發布權限。

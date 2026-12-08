@@ -14,5 +14,6 @@ Loaded by the root CLAUDE.md after the [shared core](../../docs/CORE.en.md) (v0.
 - [CL10] (refines R04) A fresh-context subagent or separate session may review the same head SHA as a second check. Label it AI review; never call it, or any self-review, independent approval.
 - [CL11] (refines C05) In restricted environments (network allowlist, limited APIs), record blocked checks as untested with the reason. Never bypass restrictions or report blocked checks as passed.
 - [CL12] (adds) Reply to the user in the user's language.
+- [CL13] (maps R05) For an explicitly authorized merge of a specific PR, read the PR through the API and confirm repository, number, base, head SHA, draft state, review and acceptance status and mergeability. Merge with the reviewed head pinned (GitHub: `PUT /repos/{owner}/{repo}/pulls/{n}/merge` with `sha=<reviewed head>`), so a changed head is rejected. Then confirm merged status, merge commit and target branch head. Never use admin bypass or merge any other PR.
 
 This profile is not a runtime control, access grant or release approval.

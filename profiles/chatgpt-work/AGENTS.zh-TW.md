@@ -10,5 +10,6 @@
 - [W06] (refines C11) 任何發布前須讀[發布規範](../../docs/RELEASE.zh-TW.md)。仍需獨立審查及確切版本的健康／回復檢查。不得公開機密、私人識別碼或真實使用者資料。
 - [W07] (refines C04) 回報重要進度、失敗／未測項及實際驗收狀態；保存精簡交接。有資料才記錄實際 Token／成本。
 - [W08] (refines C09) 本 Profile 與英文版同一 commit 同步維護，固定規則 ID。ID 只檢查結構，不證明翻譯語意。
+- [W09] (maps R05) 獲明確授權合併指定 PR 時，核對 Repository、編號、base、head SHA、Draft 狀態、審查與驗收狀態及可合併性，再以平台的 expected-head 選項合併（GitHub 合併 API 的 `sha` 參數），head 改變時合併即被拒絕。完成後確認合併狀態及目標分支 head。不得繞過保護，也不得合併其他 PR。
 
 本 Profile 不控制執行環境，也不授予存取或發布權限。

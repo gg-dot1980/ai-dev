@@ -10,5 +10,6 @@ Default profile for AGENTS.md readers (ChatGPT Work, Codex); shared core v0.2.1.
 - [W06] (refines C11) For any release, read [release rules](../../docs/RELEASE.en.md). Independent review and exact-version health/rollback checks remain required. Never publish secrets, private identifiers or real user data.
 - [W07] (refines C04) Report meaningful progress, failed/untested items and actual acceptance status. Save compact handoffs. Record actual token/cost only when available.
 - [W08] (refines C09) Maintain this profile and its Traditional Chinese counterpart in the same commit with stable rule IDs. IDs verify structure only, not translation meaning.
+- [W09] (maps R05) For an explicitly authorized merge of a specific PR, confirm repository, number, base, head SHA, draft state, review and acceptance status and mergeability, then merge with the platform's expected-head option (GitHub merge API `sha` parameter) so a changed head is rejected. Confirm merged status and the target branch head afterwards. Never bypass protections or merge any other PR.
 
 This profile is not a runtime control, access grant or release approval.
