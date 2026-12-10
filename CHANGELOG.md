@@ -6,7 +6,7 @@
 
 ## 未發布 — 記憶重整研究參考
 
-- 新增 `research/MEMORY-CONSOLIDATION.zh-TW.md` 與英文對應檔（PAT-004）：記憶分層、重整操作、觸發時機、合成參考實作草圖、驗證案例與限制。僅為選讀參考，未由任何 Profile 採用；核心、Profile 規則與程式行為不變。
+- 新增 `research/MEMORY-CONSOLIDATION.zh-TW.md` 與英文對應檔（PAT-004）：記憶分層、重整操作、觸發時機、合成參考實作草圖、驗證案例與限制；併入 PR #7 的受控儲存配置、來源與狀態欄位（candidate／verified／superseded／rejected）、增量處理流程、權限與安全，以及有無重整的比較評估設計。僅為選讀參考，未由任何 Profile 採用；核心、Profile 規則與程式行為不變。
 - 跨 Profile 學習頁登記 PAT-004；發布白名單加入兩個新檔並重新產生證據。
 
 ## 0.2.1 — 明確授權合併
@@ -77,7 +77,7 @@
 
 ## Unreleased — memory consolidation research reference
 
-- Add `research/MEMORY-CONSOLIDATION.en.md` and its Traditional Chinese counterpart (PAT-004): memory layers, consolidation operations, triggers, a synthetic reference sketch, validation cases and limitations. Optional reference only, adopted by no profile; core, profile rules and code behavior are unchanged.
+- Add `research/MEMORY-CONSOLIDATION.en.md` and its Traditional Chinese counterpart (PAT-004): memory layers, consolidation operations, triggers, a synthetic reference sketch, validation cases and limitations; incorporates PR #7's controlled-storage layout, provenance and status fields (candidate/verified/superseded/rejected), incremental pipeline, authorization and safety, and with/without-consolidation evaluation design. Optional reference only, adopted by no profile; core, profile rules and code behavior are unchanged.
 - Register PAT-004 in cross-profile learning; add both files to the release inventory and regenerate evidence.
 
 ## 0.2.1 — Explicitly authorized PR merges
