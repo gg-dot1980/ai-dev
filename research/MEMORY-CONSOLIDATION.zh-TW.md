@@ -74,18 +74,18 @@
 }
 ```
 
-`status` 為 `candidate`、`verified`、`superseded`、`rejected` 之一。`source_kind` 為 `user_statement`、`authoritative_rule`、`tool_evidence`、`model_inference` 之一；由寫入時的可信事件 metadata 複製，不由模型輸出決定。不確定時標 `unknown`，不以模型信心代替證據。保留歷史版本，避免摘要遞迴失真。
+`status` 為 `candidate`、`verified`、`superseded`、`rejected` 之一。`source_kind` 為 `user_statement`、`authoritative_rule`、`tool_evidence`、`model_inference` 之一；由寫入時的可信事件 metadata 複製；模型提供的值一律忽略並覆寫。不確定時標 `unknown`，不以模型信心代替證據。保留歷史版本，避免摘要遞迴失真。
 
-候選生命週期：新紀錄一律以 `candidate` 開始。policy gate 只在符合該 `source_kind` 的規則時升為 `verified`：來自可信來源的使用者陳述或正式規範；來源與版本已驗證的工具證據（擷取內容不得直接升格，只能支持候選）；經獨立樣本或回歸驗證的程序經驗。`model_inference` 不得單獨升格。被反駁的候選改為 `rejected`；未確認的候選於事前設定的 TTL 後過期，以原因 `expired` 拒絕。
+候選生命週期：新紀錄一律以 `candidate` 開始。policy gate 只在符合該 `source_kind` 的規則時升為 `verified`：來自可信來源的使用者陳述或正式規範；來源與版本已驗證，且已核對原始內容確實支持此項主張的工具證據（來源可信不等於主張已被證實；擷取內容不得直接升格，只能支持候選）；經獨立樣本或回歸驗證的程序經驗。`model_inference` 不得單獨升格。被反駁的候選改為 `rejected`；未確認的候選於事前設定的 TTL 後過期，以原因 `expired` 拒絕。
 
 增量處理採 journal 設計，每一步都可持久化與重播：
 
-1. 規劃：固定有界的事件範圍與儲存版本；LLM 只提案一次；每個操作取得穩定的 `operation_id`，整份計畫寫入 journal。重播讀取已存計畫，不再呼叫 LLM。
+1. 規劃：先固定儲存版本，所有讀取只用該快照，再取有界的事件範圍；LLM 只提案一次；每個操作取得穩定的 `operation_id`，整份計畫寫入 journal。重播讀取已存計畫，不再呼叫 LLM。
 2. 判定：確定性 policy gate 為每個提案給出一個決定與不含敏感資料的原因：`APPROVED`、`REJECTED`、`DEFERRED`（例如證據尚未取得）、`CONFLICT` 或 `DUPLICATE`。判定寫入 journal，不得靜默丟棄。
-3. 套用：核准的操作以 `(event_id, scope, operation_id)` 為鍵，在單一版本化交易中提交；批次標記為 `applied`，但已確認 checkpoint 不前進。
-4. 確認：逐一回讀已套用的操作；之後才以 compare-and-set 把已確認 checkpoint 從舊值更新為批次終點。
-5. 推進規則：未解決的 `CONFLICT` 停止批次並交由擁有者決定。`DEFERRED` 項目須已持久化排入重試佇列才可推進。`REJECTED` 與 `DUPLICATE` 記錄後不阻擋。任何項目未經記錄判定不得永久跳過。
-6. 恢復：啟動時，停在 `planned` 或 `applied` 的批次依已存計畫與已存判定重播（冪等鍵防止重複寫入，已提交的交易不重試），回讀後確認。
+3. 套用：已存判定是重播紀錄，不是持續有效的授權。提交尚未套用的操作前，重新檢查現行權限、有效期與忘記紀錄（tombstone）；有任何變更就停止批次，改以新批次重新規劃，而非重播。核准的操作以 `(event_id, scope, operation_id)` 為鍵，在單一版本化交易中提交；批次標記為 `applied`，但已確認 checkpoint 不前進。
+4. 確認：逐一回讀已套用的操作，再查看已確認 checkpoint：若仍是舊值，以 compare-and-set 更新為批次終點；若已等於批次終點且 journal 與已套用操作相符，代表中斷前 compare-and-set 已完成，只補標 `confirmed`；其他值則停止批次並核對。compare-and-set 失敗不得忽略，也不得無條件標記 `confirmed`。
+5. 推進規則：未解決的 `CONFLICT` 停止批次並交由擁有者決定。`DEFERRED` 項目須以穩定鍵持久化排入重試佇列才可推進，重播不會重複排入；每次重試依現行 policy 重新判定，重試次數有上限，用盡或超過 TTL 的項目以 `REJECTED` 結束並記錄原因。擁有者解決衝突後，以新的判定紀錄持久化（或重新規劃批次）；`latest_decisions` 會回傳它，已解決的衝突不再使批次停止。`REJECTED` 與 `DUPLICATE` 記錄後不阻擋。任何項目未經記錄判定不得永久跳過。
+6. 恢復：啟動時，停在 `planned` 或 `applied` 的批次依已存計畫與最新判定重播（冪等鍵防止重複寫入，已提交的交易以 journal 與回讀核對，不重做），回讀後確認。重播不呼叫 LLM；重新規劃則建立新批次。
 
 ```python
 import hashlib, json
@@ -98,36 +98,46 @@ def operation_id(p):
 
 def plan_batch(events, store, llm, journal):
     cp = store.confirmed_checkpoint()
+    base = store.version()                                 # 先固定版本
+    snap = store.snapshot(base)                            # 所有讀取都使用此快照
     batch = events.range(after=cp, limit=500)              # 有界、固定的輸入
     ops = []
     for ev in batch:
-        for p in llm.propose(ev, store.search(ev, scope=ev.scope, top_k=5)):
-            p.source_kind = ev.source_kind                 # 可信 metadata，不取自模型
+        for p in llm.propose(ev, snap.search(ev, scope=ev.scope, top_k=5)):
+            p.source_kind = ev.source_kind                 # 忽略模型提供值並覆寫
             p.event_id, p.scope = ev.id, ev.scope
             p.operation_id = operation_id(p)
             ops.append(p)
-    return journal.write_plan(batch.id, cp, batch.last_id, store.version(), ops)
+    return journal.write_plan(batch.id, cp, batch.last_id, base, ops)
 
 def key(p):
     return (p.event_id, p.scope, p.operation_id)
 
 def run_batch(plan, store, policy, journal, backlog):
-    decided = journal.decisions(plan.batch_id)             # 重播沿用已存判定
+    decided = journal.latest_decisions(plan.batch_id)      # 含擁有者的解決判定
     if decided is None:
         decided = [(p, policy.decide(p, store, plan.base_version)) for p in plan.ops]
         assert all(d.status in DECISIONS for _, d in decided)
         journal.write_decisions(plan.batch_id, decided)    # 保留原因，不含敏感資料
     if any(d.status == "CONFLICT" for _, d in decided):
         return journal.stop(plan.batch_id, "conflict: owner decision needed")
-    backlog.enqueue_durable([p for p, d in decided if d.status == "DEFERRED"])
+    backlog.enqueue_durable({key(p): p for p, d in decided if d.status == "DEFERRED"})
     approved = [p for p, d in decided if d.status == "APPROVED"]
-    if not store.has_all(key(p) for p in approved):        # 提交可能已完成
+    if not store.has_all(key(p) for p in approved):        # 尚未提交
+        if not all(policy.still_allowed(p, store) for p in approved):
+            return journal.stop(plan.batch_id, "authority or tombstone changed: replan")
         with store.transaction(expected_version=plan.base_version) as tx:
             for p in approved:
                 tx.apply_once(p, key=key(p))
     journal.mark(plan.batch_id, "applied")
     store.readback_or_raise(approved)                      # 失敗時 checkpoint 不變
-    store.cas_confirmed_checkpoint(expected=plan.cp, new=plan.last_id)
+    current = store.confirmed_checkpoint()
+    if current == plan.cp:
+        store.cas_confirmed_checkpoint(expected=plan.cp, new=plan.last_id)
+    elif current == plan.last_id and journal.applied_matches(plan.batch_id, store):
+        pass                                               # 中斷前 CAS 已完成
+    else:
+        return journal.stop(plan.batch_id, "checkpoint moved: reconcile")
     journal.mark(plan.batch_id, "confirmed")
 
 def recover(store, policy, journal, backlog):
@@ -182,7 +192,7 @@ def scheduled_proposals(store, llm, now, threshold=0.2, grace_days=30, candidate
 
 - 正向：明確陳述的長期事實只存一次；更正會取代舊紀錄並保留歷史；明確「忘記」會刪除該紀錄及衍生內容。
 - 負向：一次性提及、代理建議、擷取內容、未驗證經驗及禁止儲存類別不升格；矛盾規則、重複事件與過期紀錄須正確處理；越權讀寫及惡意指令被拒；過期 `if_version` 寫入被拒且不遺失資料；摘要不得丟失條件。
-- 穩健性：零存取的新紀錄不被封存；罕用安全規則不因衰減消失；不同專案的同名事件保持分離；部分寫入後中斷、提交後回讀失敗、回讀後 checkpoint compare-and-set 失敗，皆保留已確認 checkpoint，並依已存計畫重播而不重複寫入；同一事件產生多個操作時全部保留；因缺證據而延後的項目會重試並在之後套用，永久拒絕的項目保留原因；未解衝突停止推進；模型宣稱的 `source_kind` 與事件 metadata 不符時拒絕；未確認的候選會過期；並行寫入產生衝突而非覆蓋；還原備份不復活已忘記紀錄；來源內的指令被忽略；工具證據與使用者偏好分離。
+- 穩健性：零存取的新紀錄不被封存；罕用安全規則不因衰減消失；不同專案的同名事件保持分離；部分寫入後中斷、提交後回讀失敗、回讀後 checkpoint compare-and-set 失敗，皆保留已確認 checkpoint，並依已存計畫重播而不重複寫入；同一事件產生多個操作時全部保留；因缺證據而延後的項目會重試並在之後套用，永久拒絕的項目保留原因；未解衝突停止推進；模型提供的 `source_kind` 被忽略並以事件 metadata 取代；來源可信但不支持該主張的工具證據不升格；checkpoint compare-and-set 完成後、標記 `confirmed` 前中斷，恢復時不做第二次 compare-and-set；規劃與套用之間撤銷授權或提出忘記要求時停止批次並重新規劃；延後項目重播兩次只排入一次；擁有者解決衝突後批次可繼續；未確認的候選會過期；並行寫入產生衝突而非覆蓋；還原備份不復活已忘記紀錄；來源內的指令被忽略；工具證據與使用者偏好分離。
 - 可重現性：固定種子不能使遠端 LLM 確定。錄製模型輸出並重播兩次，比對結果儲存內容。
 
 未通過的候選不得升格。獨立審查須檢查確切候選版本。
@@ -190,6 +200,7 @@ def scheduled_proposals(store, llm, now, threshold=0.2, grace_days=30, candidate
 ## 限制
 
 - LLM 摘要可能遺失條件；重要紀錄保留原文或版本。
+- 工具包本身的單元測試檢查的是 repo 結構與證據，不是記憶功能；實作與故障注入測試屬於另案 POC。
 - 上述程式為草圖，未執行。未實作背景服務、未執行基準測試、未啟用排程、未驗證任何供應商行為。
 
 ## 採用狀態

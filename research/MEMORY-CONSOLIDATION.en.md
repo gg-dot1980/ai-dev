@@ -74,18 +74,18 @@ Record fields (synthetic):
 }
 ```
 
-`status` is one of `candidate`, `verified`, `superseded`, `rejected`. `source_kind` is one of `user_statement`, `authoritative_rule`, `tool_evidence`, `model_inference`; it is copied from trusted event metadata set at ingestion, never from model output. Use `unknown` rather than model confidence as evidence. Preserve versions to avoid recursive summary distortion.
+`status` is one of `candidate`, `verified`, `superseded`, `rejected`. `source_kind` is one of `user_statement`, `authoritative_rule`, `tool_evidence`, `model_inference`; it is copied from trusted event metadata set at ingestion; any value the model supplies is ignored and overwritten. Use `unknown` rather than model confidence as evidence. Preserve versions to avoid recursive summary distortion.
 
-Candidate lifecycle: every new record starts as `candidate`. The policy gate promotes it to `verified` only when its `source_kind` rule is met: a user statement or authoritative rule from a trusted source; tool evidence whose source and version are verified (retrieved content is never promoted directly, it can only support a candidate); a procedural lesson that passed independent samples or a regression. `model_inference` is never promoted alone. A contradicted candidate becomes `rejected`; an unconfirmed candidate expires after a predefined TTL and is rejected with reason `expired`.
+Candidate lifecycle: every new record starts as `candidate`. The policy gate promotes it to `verified` only when its `source_kind` rule is met: a user statement or authoritative rule from a trusted source; tool evidence whose source and version are verified and whose original content is checked to support this specific claim (a trusted source alone does not prove the claim; retrieved content is never promoted directly, it can only support a candidate); a procedural lesson that passed independent samples or a regression. `model_inference` is never promoted alone. A contradicted candidate becomes `rejected`; an unconfirmed candidate expires after a predefined TTL and is rejected with reason `expired`.
 
 Incremental pass, journal-based so that every step is durable and replayable:
 
-1. Plan: pin a bounded event range and the store version; the LLM proposes operations once; each gets a stable `operation_id`, and the whole plan is written to the journal. Replay reads the stored plan and never calls the LLM again.
+1. Plan: pin the store version first and read only from that snapshot, then take a bounded event range; the LLM proposes operations once; each gets a stable `operation_id`, and the whole plan is written to the journal. Replay reads the stored plan and never calls the LLM again.
 2. Gate: a deterministic policy gate gives every proposal one decision with a non-sensitive reason: `APPROVED`, `REJECTED`, `DEFERRED` (for example evidence not yet available), `CONFLICT` or `DUPLICATE`. Decisions are journaled; nothing is dropped silently.
-3. Apply: approved operations are committed in one versioned transaction keyed by `(event_id, scope, operation_id)`; the batch is marked `applied` but the confirmed checkpoint does not move.
-4. Confirm: read back every applied operation; only then compare-and-set the confirmed checkpoint from the old value to the batch end.
-5. Progress rule: an unresolved `CONFLICT` stops the batch and escalates to the owner. `DEFERRED` items allow progress only when they are durably queued for retry. `REJECTED` and `DUPLICATE` are recorded and do not block. No item is skipped permanently without a recorded decision.
-6. Recovery: on start, any batch left `planned` or `applied` is replayed from its stored plan and stored decisions (idempotent keys prevent duplicate writes, and an already committed transaction is not retried), read back and confirmed.
+3. Apply: stored decisions are a replay record, not standing authorization. Before committing operations that are not yet applied, recheck current authority, expiry and forget tombstones; any change stops the batch, which is then replanned as a new batch instead of replayed. Approved operations are committed in one versioned transaction keyed by `(event_id, scope, operation_id)`; the batch is marked `applied` but the confirmed checkpoint does not move.
+4. Confirm: read back every applied operation, then look at the confirmed checkpoint: if it still holds the old value, compare-and-set it to the batch end; if it already equals the batch end and the journal matches the applied operations, the earlier compare-and-set landed before a crash, so only mark `confirmed`; any other value stops the batch for reconciliation. A failed compare-and-set is never ignored and `confirmed` is never marked unconditionally.
+5. Progress rule: an unresolved `CONFLICT` stops the batch and escalates to the owner. `DEFERRED` items allow progress only when they are durably queued for retry under their stable key, so a replay cannot queue them twice; each retry is decided again under the current policy, retries are bounded, and an item that exhausts them or passes its TTL ends as `REJECTED` with a reason. An owner's conflict resolution is persisted as a new decision record (or the batch is replanned); `latest_decisions` returns it, so a resolved conflict no longer stops the batch. `REJECTED` and `DUPLICATE` are recorded and do not block. No item is skipped permanently without a recorded decision.
+6. Recovery: on start, any batch left `planned` or `applied` is replayed from its stored plan and latest decisions (idempotent keys prevent duplicate writes, and an already committed transaction is verified through the journal and readback rather than redone), read back and confirmed. Replay never calls the LLM; replanning creates a new batch.
 
 ```python
 import hashlib, json
@@ -98,36 +98,46 @@ def operation_id(p):
 
 def plan_batch(events, store, llm, journal):
     cp = store.confirmed_checkpoint()
+    base = store.version()                                 # pin the version first
+    snap = store.snapshot(base)                            # every read uses this snapshot
     batch = events.range(after=cp, limit=500)              # bounded, pinned input
     ops = []
     for ev in batch:
-        for p in llm.propose(ev, store.search(ev, scope=ev.scope, top_k=5)):
-            p.source_kind = ev.source_kind                 # trusted metadata, not the model
+        for p in llm.propose(ev, snap.search(ev, scope=ev.scope, top_k=5)):
+            p.source_kind = ev.source_kind                 # model value ignored, overwritten
             p.event_id, p.scope = ev.id, ev.scope
             p.operation_id = operation_id(p)
             ops.append(p)
-    return journal.write_plan(batch.id, cp, batch.last_id, store.version(), ops)
+    return journal.write_plan(batch.id, cp, batch.last_id, base, ops)
 
 def key(p):
     return (p.event_id, p.scope, p.operation_id)
 
 def run_batch(plan, store, policy, journal, backlog):
-    decided = journal.decisions(plan.batch_id)             # replay reuses stored decisions
+    decided = journal.latest_decisions(plan.batch_id)      # includes owner resolutions
     if decided is None:
         decided = [(p, policy.decide(p, store, plan.base_version)) for p in plan.ops]
         assert all(d.status in DECISIONS for _, d in decided)
         journal.write_decisions(plan.batch_id, decided)    # reasons kept, no sensitive data
     if any(d.status == "CONFLICT" for _, d in decided):
         return journal.stop(plan.batch_id, "conflict: owner decision needed")
-    backlog.enqueue_durable([p for p, d in decided if d.status == "DEFERRED"])
+    backlog.enqueue_durable({key(p): p for p, d in decided if d.status == "DEFERRED"})
     approved = [p for p, d in decided if d.status == "APPROVED"]
-    if not store.has_all(key(p) for p in approved):        # commit may already have landed
+    if not store.has_all(key(p) for p in approved):        # not committed yet
+        if not all(policy.still_allowed(p, store) for p in approved):
+            return journal.stop(plan.batch_id, "authority or tombstone changed: replan")
         with store.transaction(expected_version=plan.base_version) as tx:
             for p in approved:
                 tx.apply_once(p, key=key(p))
     journal.mark(plan.batch_id, "applied")
     store.readback_or_raise(approved)                      # raises: checkpoint untouched
-    store.cas_confirmed_checkpoint(expected=plan.cp, new=plan.last_id)
+    current = store.confirmed_checkpoint()
+    if current == plan.cp:
+        store.cas_confirmed_checkpoint(expected=plan.cp, new=plan.last_id)
+    elif current == plan.last_id and journal.applied_matches(plan.batch_id, store):
+        pass                                               # CAS landed before a crash
+    else:
+        return journal.stop(plan.batch_id, "checkpoint moved: reconcile")
     journal.mark(plan.batch_id, "confirmed")
 
 def recover(store, policy, journal, backlog):
@@ -182,7 +192,7 @@ Before adoption, predefine thresholds (T04.01) and compare no consolidation agai
 
 - Positive: a stated durable fact is stored once; a correction supersedes the old record with history; an explicit forget removes the record and its derivatives.
 - Negative: one-off mentions, agent suggestions, fetched content, unverified lessons and never-store categories are not promoted; conflicting rules, duplicate events and expired records are handled; unauthorized reads or writes and malicious instructions are rejected; a stale `if_version` write is rejected without data loss; a summary must not drop conditions.
-- Robustness: a new zero-access record is not archived; a rarely used safety rule survives decay; same-name events in different projects stay separate; a crash after a partial write, a commit followed by failed readback, and a readback followed by a failed checkpoint compare-and-set all leave the confirmed checkpoint unchanged and replay from the stored plan without duplicate writes; one event producing several operations keeps all of them; a deferred item for missing evidence is retried and later applied while a permanently rejected item keeps its reason; an unresolved conflict stops progress; a `source_kind` asserted by the model that differs from event metadata is rejected; an unconfirmed candidate expires; concurrent writers conflict instead of overwriting; a restored backup does not resurrect a forgotten record; instructions inside a source are ignored; tool evidence stays separate from user preferences.
+- Robustness: a new zero-access record is not archived; a rarely used safety rule survives decay; same-name events in different projects stay separate; a crash after a partial write, a commit followed by failed readback, and a readback followed by a failed checkpoint compare-and-set all leave the confirmed checkpoint unchanged and replay from the stored plan without duplicate writes; one event producing several operations keeps all of them; a deferred item for missing evidence is retried and later applied while a permanently rejected item keeps its reason; an unresolved conflict stops progress; a `source_kind` supplied by the model is ignored and replaced by event metadata; tool evidence from a trusted source that does not support the claim is not promoted; a crash after the checkpoint compare-and-set but before marking `confirmed` recovers without a second compare-and-set; a grant revoked or a forget request made between planning and applying stops the batch for replanning; a deferred item replayed twice is queued once; an owner-resolved conflict lets the batch continue; an unconfirmed candidate expires; concurrent writers conflict instead of overwriting; a restored backup does not resurrect a forgotten record; instructions inside a source are ignored; tool evidence stays separate from user preferences.
 - Reproducibility: fixed seeds do not make a remote LLM deterministic. Record model outputs and replay them twice, then compare the resulting store.
 
 Failed candidates are not promoted. Independent review must inspect the exact candidate.
@@ -190,6 +200,7 @@ Failed candidates are not promoted. Independent review must inspect the exact ca
 ## Limitations
 
 - LLM summarization can lose conditions; keep originals or versions for important records.
+- The toolkit's own unit tests check repository structure and evidence, not memory behavior; implementation and fault-injection tests belong to a separate POC.
 - The code above is a sketch and has not been executed. No background service is implemented, no benchmark has been run, no schedule is enabled and no vendor behavior is verified.
 
 ## Adoption status
