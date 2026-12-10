@@ -30,6 +30,10 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 所有正式規範統一至 main（本 PR 尚待合併）。ChatGPT／Codex 讀 [AGENTS.md](AGENTS.md)，預設套用 [Work Profile](profiles/chatgpt-work/AGENTS.zh-TW.md)；Claude Code 讀 [CLAUDE.md](CLAUDE.md)，自動引入[核心](docs/CORE.zh-TW.md)與 [Claude Profile](profiles/claude-code/CLAUDE.zh-TW.md)。每條 Profile 規則標明 `adds`／`refines`／`maps`，只能新增或加嚴核心；差異見[對照表](profiles/COMPARISON.md)。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支。擁有者可親自合併，或於必要驗收及獨立審查後明確授權 AI 合併指定 PR（C11、R05）；不推定授權。
 
+## 執行前授權查核（選用研究 PAT-005）
+
+[繁體中文指引](research/AUTHORIZATION.zh-TW.md)／[English](research/AUTHORIZATION.en.md)／[授權清單](templates/AUTHORIZATION.md)。選用研究 PAT-005；各 AI 自行實作，非正式核心規則；不授予平台權限。
+
 ## 目錄
 
 - `core/`：純產物建置與驗證，不接觸部署環境。
@@ -102,6 +106,10 @@ The example builds fixed JSON artifacts and SHA-256 digests, then simulates base
 ## AI profiles
 
 All official guidance belongs on main after owner-approved merge. ChatGPT/Codex read [AGENTS.md](AGENTS.md) and apply the [Work profile](profiles/chatgpt-work/AGENTS.md) by default; Claude Code reads [CLAUDE.md](CLAUDE.md), which imports the [core](docs/CORE.en.md) and the [Claude profile](profiles/claude-code/CLAUDE.md). Every profile rule is tagged `adds`/`refines`/`maps` and may only add to or tighten the core; see the [comparison](profiles/COMPARISON.md) and [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; direct formal-branch pushes are prohibited. The owner may merge personally or explicitly authorize AI to merge a specific PR after required acceptance and independent review (C11, R05). No implied permission.
+
+## Preflight authorization (optional research PAT-005)
+
+[English guide](research/AUTHORIZATION.en.md) / [Traditional Chinese](research/AUTHORIZATION.zh-TW.md) / [manifest template](templates/AUTHORIZATION.md). Optional research PAT-005; agents implement independently. Not mandatory core policy; grants no platform access.
 
 ## Layout
 

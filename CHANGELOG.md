@@ -4,6 +4,11 @@
 
 # 變更紀錄
 
+## 未發布 — 執行前授權查核（PAT-005）
+
+- 新增 `research/AUTHORIZATION.zh-TW.md` 與英文對應檔（PAT-005）及選用模板 `templates/AUTHORIZATION.md`：使用者授權、平台權限、執行能力分開查核，就緒狀態，每次事件重新驗證，與 PAT-004 的權限邊界。各 AI 自行選擇實作或不採用；不修改核心或 Profile、不啟用排程。
+- 跨 Profile 學習頁與 README 登記 PAT-005；發布白名單加入新檔並重新產生證據。
+
 ## 未發布 — 記憶重整研究參考
 
 - 新增 `research/MEMORY-CONSOLIDATION.zh-TW.md` 與英文對應檔（PAT-004）：記憶分層、重整操作、觸發時機、合成參考實作草圖、驗證案例與限制；併入 PR #7 的受控儲存配置、來源與狀態欄位（candidate／verified／superseded／rejected）、增量處理流程、權限與安全，以及有無重整的比較評估設計；依 ChatGPT 交叉審查改為 LLM 只提案、確定性 policy gate 核准，交易式 checkpoint，受保護的衰減（修正零存取紀錄分數為 0），依來源分類，並新增穩健性負案例；第二輪審查後改為 journal 式處理（已存計畫重播、回讀後以 compare-and-set 推進 checkpoint）、冪等鍵加入 `operation_id`、policy 判定分為 APPROVED／REJECTED／DEFERRED／CONFLICT／DUPLICATE、schema 加入 `source_kind`（取自可信 metadata），並定義候選升格與過期；第三輪審查後補上 CAS 後中斷的恢復、先固定快照再檢索、套用前重新查核授權與 tombstone、延後與衝突的收尾流程，以及 `source_kind` 一律以 metadata 覆寫。僅為選讀參考，未由任何 Profile 採用；核心、Profile 規則與程式行為不變。
@@ -74,6 +79,11 @@
 <a id="english"></a>
 
 # Changelog
+
+## Unreleased — preflight authorization (PAT-005)
+
+- Add `research/AUTHORIZATION.en.md` and its Traditional Chinese counterpart (PAT-005) plus the optional template `templates/AUTHORIZATION.md`: separate checks of user grant, platform permission and runtime capability, readiness states, revalidation at every event and the authority boundary with PAT-004. Each agent chooses its own implementation or declines adoption; no core/profile changes or scheduler activation.
+- Register PAT-005 in cross-profile learning and README; add the files to the release inventory and regenerate evidence.
 
 ## Unreleased — memory consolidation research reference
 
