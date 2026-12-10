@@ -39,6 +39,8 @@
   "profiles/claude-code/VERSION",
   "profiles/claude-code/WORKFLOW.en.md",
   "profiles/claude-code/WORKFLOW.zh-TW.md",
+  "research/MEMORY-CONSOLIDATION.en.md",
+  "research/MEMORY-CONSOLIDATION.zh-TW.md",
   "research/README.en.md",
   "research/README.zh-TW.md",
   "run_example.py",
