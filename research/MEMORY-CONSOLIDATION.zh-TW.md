@@ -21,11 +21,11 @@
 
 ## 操作
 
-1. 萃取：只保留使用者明確說過、或有證據支持，且一個月後在無關任務仍有用的事實與經驗。
+1. 萃取：每個候選標記來源類別：使用者陳述、正式規範、工具證據或模型推論。使用者陳述與正式規範可成為事實；可信工具證據可支持候選；推論與建議本身永遠不是事實。保留與否依範圍判斷：有效的專案現況在有效期間內保留，即使對無關任務沒有用。
 2. 去重：已存在紀錄的換句話說不再寫入；建立新紀錄前先比對別名。
 3. 衝突解決：檢查範圍與有效時間；新紀錄取代舊紀錄並保留歷史（「B 組，先前在 A 組」）。重大衝突交由擁有者決定。
-4. 謹慎抽象：只歸納使用者實際表達過的模式；提過一次不等於特質。不可把代理自己的建議記成使用者的決定。
-5. 衰減／遺忘：依時間、使用次數與重要性降低權重；刪除前先封存。使用者明確要求「忘記」時，刪除該紀錄及僅由它衍生的內容，並依政策處理受控副本與備份。
+4. 謹慎抽象：只歸納使用者表達過或有證據支持的模式；提過一次不等於特質。不可把代理自己的建議記成使用者的決定。程序經驗須經獨立樣本或回歸驗證才升格，並保留適用條件、反例與失敗證據。
+5. 衰減／遺忘：衰減只影響檢索排序或可回復封存，不改變真假或權限。有效規範、授權邊界、未解阻礙與關鍵失敗案例不因低頻使用被封存。明確「忘記」與一般封存不同：立即停止檢索，再依實際控制能力與保留政策刪除來源、衍生物與受控副本，並記錄未能刪除的部分。不可承諾無法驗證的供應商資料刪除。
 6. 重組：主題過大時拆檔；週期性紀錄保留最近幾筆，較舊的濃縮成附日期摘要。
 
 ## 觸發時機
@@ -75,42 +75,57 @@
 
 `status` 為 `candidate`、`verified`、`superseded`、`rejected` 之一。不確定時標 `unknown`，不以模型信心代替證據。保留歷史版本，避免摘要遞迴失真。
 
-增量處理：讀取版本與增量 → 萃取候選 → 去重與範圍／時間衝突檢查 → 保留來源 → 提案與驗證 → 依授權提交 → 回讀並更新 checkpoint。事件 ID 冪等；衝突時停止寫入；提交可回復。
+增量處理：固定有界的事件範圍與儲存版本，由 LLM 提出操作，每個提案經確定性 policy gate 檢查，紀錄與 checkpoint 原子提交（或經持久化日誌），回讀確認後才推進 checkpoint。LLM 不得直接刪除、取代或升格。
 
 ```python
-def consolidate_delta(events, store, llm, checkpoint):
-    for fact in llm.extract(events.since(checkpoint)):   # 只取明確陳述或有證據者
+def consolidate_delta(events, store, llm, policy):
+    cp = store.checkpoint()
+    batch = events.range(after=cp, limit=500)          # 有界、固定的輸入
+    base = store.version()
+    proposals = []
+    for fact in llm.extract(batch):                    # 附來源類別
         similar = store.search(fact, scope=fact.scope, top_k=5)
-        op = llm.decide(fact, similar)                   # ADD | UPDATE | DELETE | NOOP
-        if op.kind == "ADD":
-            store.add(fact, status="candidate")
-        elif op.kind == "UPDATE":
-            store.supersede(op.target_id, op.merged, if_version=op.version)
-        elif op.kind == "DELETE":
-            store.delete(op.target_id, cascade_derived=True, if_version=op.version)
-        # NOOP：已記錄
-    return events.last_id                                # 回讀後的新 checkpoint
+        proposals.append(llm.propose(fact, similar))   # ADD | SUPERSEDE | ARCHIVE | NOOP | FORGET_REQUEST
+    approved = [p for p in proposals if policy.allows(p, store, base)]
+    #   policy：權限、範圍、來源版本、有效期、
+    #   保護類別、驗證狀態；不跨範圍合併
+    with store.transaction(expected_version=base) as tx:   # 衝突即中止
+        for p in approved:
+            tx.apply(p, event_key=(p.event_id, p.scope))   # 冪等重播
+        tx.set_checkpoint(batch.last_id)
+    store.readback_or_raise(approved, batch.last_id)   # 失敗則保留舊 checkpoint
 ```
 
-定期處理：
+定期處理（分數只影響排序與可回復封存）：
 
 ```python
 import math
 
-def scheduled_consolidation(store, llm, now, threshold=0.2):
+PROTECTED = {"rule", "authorization", "blocker", "critical_failure", "identity"}
+
+def score(m, now):
+    age = (now - m.last_accessed).days
+    return m.importance * math.exp(-age / 30) * (1 + math.log1p(m.access_count))
+
+def scheduled_consolidation(store, llm, policy, now, threshold=0.2, grace_days=30):
+    base = store.version()
+    proposals = []
     for m in store.all(status="verified"):
-        age = (now - m.last_accessed).days
-        score = m.importance * math.exp(-age / 30) * math.log1p(m.access_count)
-        if score < threshold and m.kind != "identity":
-            store.archive(m.id)                          # 可回復
-    for cluster in store.clusters():
+        if m.kind in PROTECTED or (now - m.observed_at).days < grace_days:
+            continue
+        if score(m, now) < threshold:
+            proposals.append(("ARCHIVE", m.id))        # 可回復
+    for cluster in store.clusters():                   # 僅限同範圍
         if len(cluster) > 1:
-            store.replace(cluster, llm.summarize(cluster))  # 原文保留為版本
-    for log in store.logs():
-        log.compact(keep_recent=7)
+            proposals.append(("SUPERSEDE", cluster, llm.summarize(cluster)))
+    approved = [p for p in proposals if policy.allows(p, store, base)]
+    with store.transaction(expected_version=base) as tx:
+        tx.apply_all(approved)                         # 原文保留為版本
 ```
 
-檢索時再鞏固：使用時更新 `last_accessed`／`access_count`；本次任務顯示紀錄過時時提出更正。
+`1 + log1p(n)` 讓從未存取的紀錄分數為「重要性 × 時間衰減」而非 0；保護期、參數與閾值皆為未實測的佔位值，須在測試前定案。存取次數本身不提高可信度。
+
+檢索時再鞏固：使用時更新 `last_accessed`／`access_count`；本次任務顯示紀錄過時時提出（而非直接套用）更正。摘要保留來源與條件，不得復活已刪除紀錄。
 
 ## 權限與安全
 
@@ -122,11 +137,12 @@ def scheduled_consolidation(store, llm, now, threshold=0.2):
 
 ## 驗證
 
-採用前先定義門檻（T04.01），在同等任務、固定合成資料、相同模型與工具環境下，比較無重整與增量重整。指標：召回正確率、過時引用率、重犯率、任務成功率、可追溯率、延遲與成本（成本只記實測）。
+採用前先定義門檻（T04.01），在同等任務、固定合成資料、相同模型與工具環境下，比較無重整與增量重整。指標：召回正確率、過時引用率、重犯率、任務成功率、可追溯率、延遲與成本，成本包含背景處理與後續檢索／推論（只記實測）。
 
 - 正向：明確陳述的長期事實只存一次；更正會取代舊紀錄並保留歷史；明確「忘記」會刪除該紀錄及衍生內容。
 - 負向：一次性提及、代理建議、擷取內容、未驗證經驗及禁止儲存類別不升格；矛盾規則、重複事件與過期紀錄須正確處理；越權讀寫及惡意指令被拒；過期 `if_version` 寫入被拒且不遺失資料；摘要不得丟失條件。
-- 確定性：以固定種子或已錄製的模型輸出重播同一組事件兩次，比對結果儲存內容。
+- 穩健性：零存取的新紀錄不被封存；罕用安全規則不因衰減消失；不同專案的同名事件保持分離；部分寫入後中斷與 checkpoint 回讀失敗皆保留舊 checkpoint 並可安全重播；並行寫入產生衝突而非覆蓋；還原備份不復活已忘記紀錄；來源內的指令被忽略；工具證據與使用者偏好分離。
+- 可重現性：固定種子不能使遠端 LLM 確定。錄製模型輸出並重播兩次，比對結果儲存內容。
 
 未通過的候選不得升格。獨立審查須檢查確切候選版本。
 
