@@ -1,4 +1,4 @@
-# Preflight authorization and scheduled execution readiness
+# Preflight authorization and scheduled execution readiness (PAT-005)
 
 Status: proposed; adopted by no profile. Optional research and guidance, not execution policy; merging this document is not adoption. Each AI may independently choose implementation, tools, sources, data formats, check timing, notification and retry methods, or decline adoption. The following steps, state names and template are illustrative, not a mandatory interface. Existing C02, C07, C11, R05 and platform restrictions remain unchanged; profile or core adoption requires a separate reviewed PR.
 

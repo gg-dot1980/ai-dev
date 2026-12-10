@@ -27,6 +27,8 @@
 
 未知不得標 READY；授權紀錄不能取代現行查核。
 
+[English ↓](#english)
+
 <a id="english"></a>
 
 # Preflight authorization manifest (blank template)
@@ -52,5 +54,7 @@ An illustrative per-resource × action matrix (not a mandatory interface):
 |---|---|---|---|---|---|---|
 | TBD | TBD | TBD | TBD | TBD | TBD | TBD |
 
- Unknown is not READY; historical authorization never replaces live checks.
+Unknown is not READY; historical authorization never replaces live checks.
+
+[繁體中文 ↑](#zh-tw)
 

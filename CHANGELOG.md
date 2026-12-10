@@ -6,7 +6,8 @@
 
 ## 未發布 — 執行前授權查核（PAT-005）
 
-- 新增雙語選用研究及空白模板，各 AI 自行選擇實作；與已合併 PAT-004 互補，不修改核心或 Profile、不啟用排程。候選證據待重新生成。
+- 新增 `research/AUTHORIZATION.zh-TW.md` 與英文對應檔（PAT-005）及選用模板 `templates/AUTHORIZATION.md`：使用者授權、平台權限、執行能力分開查核，就緒狀態，每次事件重新驗證，與 PAT-004 的權限邊界。各 AI 自行選擇實作或不採用；不修改核心或 Profile、不啟用排程。
+- 跨 Profile 學習頁與 README 登記 PAT-005；發布白名單加入新檔並重新產生證據。
 
 ## 未發布 — 記憶重整研究參考
 
@@ -81,7 +82,8 @@
 
 ## Unreleased — preflight authorization (PAT-005)
 
-- Add paired optional research and blank template; agents choose independent implementations. Complements merged PAT-004; no core/profile changes or scheduler activation. Candidate evidence regeneration pending.
+- Add `research/AUTHORIZATION.en.md` and its Traditional Chinese counterpart (PAT-005) plus the optional template `templates/AUTHORIZATION.md`: separate checks of user grant, platform permission and runtime capability, readiness states, revalidation at every event and the authority boundary with PAT-004. Each agent chooses its own implementation or declines adoption; no core/profile changes or scheduler activation.
+- Register PAT-005 in cross-profile learning and README; add the files to the release inventory and regenerate evidence.
 
 ## Unreleased — memory consolidation research reference
 
