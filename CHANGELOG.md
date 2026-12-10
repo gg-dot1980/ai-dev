@@ -6,7 +6,7 @@
 
 ## 未發布 — 記憶重整研究參考
 
-- 新增 `research/MEMORY-CONSOLIDATION.zh-TW.md` 與英文對應檔（PAT-004）：記憶分層、重整操作、觸發時機、合成參考實作草圖、驗證案例與限制；併入 PR #7 的受控儲存配置、來源與狀態欄位（candidate／verified／superseded／rejected）、增量處理流程、權限與安全，以及有無重整的比較評估設計；依 ChatGPT 交叉審查改為 LLM 只提案、確定性 policy gate 核准，交易式 checkpoint，受保護的衰減（修正零存取紀錄分數為 0），依來源分類，並新增穩健性負案例。僅為選讀參考，未由任何 Profile 採用；核心、Profile 規則與程式行為不變。
+- 新增 `research/MEMORY-CONSOLIDATION.zh-TW.md` 與英文對應檔（PAT-004）：記憶分層、重整操作、觸發時機、合成參考實作草圖、驗證案例與限制；併入 PR #7 的受控儲存配置、來源與狀態欄位（candidate／verified／superseded／rejected）、增量處理流程、權限與安全，以及有無重整的比較評估設計；依 ChatGPT 交叉審查改為 LLM 只提案、確定性 policy gate 核准，交易式 checkpoint，受保護的衰減（修正零存取紀錄分數為 0），依來源分類，並新增穩健性負案例；第二輪審查後改為 journal 式處理（已存計畫重播、回讀後以 compare-and-set 推進 checkpoint）、冪等鍵加入 `operation_id`、policy 判定分為 APPROVED／REJECTED／DEFERRED／CONFLICT／DUPLICATE、schema 加入 `source_kind`（取自可信 metadata），並定義候選升格與過期。僅為選讀參考，未由任何 Profile 採用；核心、Profile 規則與程式行為不變。
 - 跨 Profile 學習頁登記 PAT-004；發布白名單加入兩個新檔並重新產生證據。
 
 ## 0.2.1 — 明確授權合併
@@ -77,7 +77,7 @@
 
 ## Unreleased — memory consolidation research reference
 
-- Add `research/MEMORY-CONSOLIDATION.en.md` and its Traditional Chinese counterpart (PAT-004): memory layers, consolidation operations, triggers, a synthetic reference sketch, validation cases and limitations; incorporates PR #7's controlled-storage layout, provenance and status fields (candidate/verified/superseded/rejected), incremental pipeline, authorization and safety, and with/without-consolidation evaluation design; after ChatGPT cross-review, the LLM only proposes and a deterministic policy gate approves, checkpoints are transactional, decay is protected (fixing a zero score for never-accessed records), sources are tagged, and robustness negative cases are added. Optional reference only, adopted by no profile; core, profile rules and code behavior are unchanged.
+- Add `research/MEMORY-CONSOLIDATION.en.md` and its Traditional Chinese counterpart (PAT-004): memory layers, consolidation operations, triggers, a synthetic reference sketch, validation cases and limitations; incorporates PR #7's controlled-storage layout, provenance and status fields (candidate/verified/superseded/rejected), incremental pipeline, authorization and safety, and with/without-consolidation evaluation design; after ChatGPT cross-review, the LLM only proposes and a deterministic policy gate approves, checkpoints are transactional, decay is protected (fixing a zero score for never-accessed records), sources are tagged, and robustness negative cases are added; after the second review, processing is journal-based (stored-plan replay, compare-and-set checkpoint after readback), idempotency keys include `operation_id`, policy decisions are APPROVED/REJECTED/DEFERRED/CONFLICT/DUPLICATE, the schema adds `source_kind` from trusted metadata, and candidate promotion and expiry are defined. Optional reference only, adopted by no profile; core, profile rules and code behavior are unchanged.
 - Register PAT-004 in cross-profile learning; add both files to the release inventory and regenerate evidence.
 
 ## 0.2.1 — Explicitly authorized PR merges

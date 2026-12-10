@@ -58,6 +58,7 @@
   "scope": "project-x",
   "claim": "User prefers concise replies",
   "source_ref": "event_0042",
+  "source_kind": "user_statement",
   "source_version": "v3",
   "observed_at": "2026-01-01",
   "valid_from": "2026-01-01",
@@ -73,30 +74,68 @@
 }
 ```
 
-`status` 為 `candidate`、`verified`、`superseded`、`rejected` 之一。不確定時標 `unknown`，不以模型信心代替證據。保留歷史版本，避免摘要遞迴失真。
+`status` 為 `candidate`、`verified`、`superseded`、`rejected` 之一。`source_kind` 為 `user_statement`、`authoritative_rule`、`tool_evidence`、`model_inference` 之一；由寫入時的可信事件 metadata 複製，不由模型輸出決定。不確定時標 `unknown`，不以模型信心代替證據。保留歷史版本，避免摘要遞迴失真。
 
-增量處理：固定有界的事件範圍與儲存版本，由 LLM 提出操作，每個提案經確定性 policy gate 檢查，紀錄與 checkpoint 原子提交（或經持久化日誌），回讀確認後才推進 checkpoint。LLM 不得直接刪除、取代或升格。
+候選生命週期：新紀錄一律以 `candidate` 開始。policy gate 只在符合該 `source_kind` 的規則時升為 `verified`：來自可信來源的使用者陳述或正式規範；來源與版本已驗證的工具證據（擷取內容不得直接升格，只能支持候選）；經獨立樣本或回歸驗證的程序經驗。`model_inference` 不得單獨升格。被反駁的候選改為 `rejected`；未確認的候選於事前設定的 TTL 後過期，以原因 `expired` 拒絕。
+
+增量處理採 journal 設計，每一步都可持久化與重播：
+
+1. 規劃：固定有界的事件範圍與儲存版本；LLM 只提案一次；每個操作取得穩定的 `operation_id`，整份計畫寫入 journal。重播讀取已存計畫，不再呼叫 LLM。
+2. 判定：確定性 policy gate 為每個提案給出一個決定與不含敏感資料的原因：`APPROVED`、`REJECTED`、`DEFERRED`（例如證據尚未取得）、`CONFLICT` 或 `DUPLICATE`。判定寫入 journal，不得靜默丟棄。
+3. 套用：核准的操作以 `(event_id, scope, operation_id)` 為鍵，在單一版本化交易中提交；批次標記為 `applied`，但已確認 checkpoint 不前進。
+4. 確認：逐一回讀已套用的操作；之後才以 compare-and-set 把已確認 checkpoint 從舊值更新為批次終點。
+5. 推進規則：未解決的 `CONFLICT` 停止批次並交由擁有者決定。`DEFERRED` 項目須已持久化排入重試佇列才可推進。`REJECTED` 與 `DUPLICATE` 記錄後不阻擋。任何項目未經記錄判定不得永久跳過。
+6. 恢復：啟動時，停在 `planned` 或 `applied` 的批次依已存計畫與已存判定重播（冪等鍵防止重複寫入，已提交的交易不重試），回讀後確認。
 
 ```python
-def consolidate_delta(events, store, llm, policy):
-    cp = store.checkpoint()
-    batch = events.range(after=cp, limit=500)          # 有界、固定的輸入
-    base = store.version()
-    proposals = []
-    for fact in llm.extract(batch):                    # 附來源類別
-        similar = store.search(fact, scope=fact.scope, top_k=5)
-        proposals.append(llm.propose(fact, similar))   # ADD | SUPERSEDE | ARCHIVE | NOOP | FORGET_REQUEST
-    approved = [p for p in proposals if policy.allows(p, store, base)]
-    #   policy：權限、範圍、來源版本、有效期、
-    #   保護類別、驗證狀態；不跨範圍合併
-    with store.transaction(expected_version=base) as tx:   # 衝突即中止
-        for p in approved:
-            tx.apply(p, event_key=(p.event_id, p.scope))   # 冪等重播
-        tx.set_checkpoint(batch.last_id)
-    store.readback_or_raise(approved, batch.last_id)   # 失敗則保留舊 checkpoint
+import hashlib, json
+
+DECISIONS = {"APPROVED", "REJECTED", "DEFERRED", "CONFLICT", "DUPLICATE"}
+
+def operation_id(p):
+    body = json.dumps([p.kind, p.target_id, p.scope, p.payload], sort_keys=True)
+    return hashlib.sha256(body.encode()).hexdigest()[:16]
+
+def plan_batch(events, store, llm, journal):
+    cp = store.confirmed_checkpoint()
+    batch = events.range(after=cp, limit=500)              # 有界、固定的輸入
+    ops = []
+    for ev in batch:
+        for p in llm.propose(ev, store.search(ev, scope=ev.scope, top_k=5)):
+            p.source_kind = ev.source_kind                 # 可信 metadata，不取自模型
+            p.event_id, p.scope = ev.id, ev.scope
+            p.operation_id = operation_id(p)
+            ops.append(p)
+    return journal.write_plan(batch.id, cp, batch.last_id, store.version(), ops)
+
+def key(p):
+    return (p.event_id, p.scope, p.operation_id)
+
+def run_batch(plan, store, policy, journal, backlog):
+    decided = journal.decisions(plan.batch_id)             # 重播沿用已存判定
+    if decided is None:
+        decided = [(p, policy.decide(p, store, plan.base_version)) for p in plan.ops]
+        assert all(d.status in DECISIONS for _, d in decided)
+        journal.write_decisions(plan.batch_id, decided)    # 保留原因，不含敏感資料
+    if any(d.status == "CONFLICT" for _, d in decided):
+        return journal.stop(plan.batch_id, "conflict: owner decision needed")
+    backlog.enqueue_durable([p for p, d in decided if d.status == "DEFERRED"])
+    approved = [p for p, d in decided if d.status == "APPROVED"]
+    if not store.has_all(key(p) for p in approved):        # 提交可能已完成
+        with store.transaction(expected_version=plan.base_version) as tx:
+            for p in approved:
+                tx.apply_once(p, key=key(p))
+    journal.mark(plan.batch_id, "applied")
+    store.readback_or_raise(approved)                      # 失敗時 checkpoint 不變
+    store.cas_confirmed_checkpoint(expected=plan.cp, new=plan.last_id)
+    journal.mark(plan.batch_id, "confirmed")
+
+def recover(store, policy, journal, backlog):
+    for plan in journal.unfinished():                      # planned 或 applied
+        run_batch(plan, store, policy, journal, backlog)   # 只重播已存計畫
 ```
 
-定期處理（分數只影響排序與可回復封存）：
+定期處理（分數只影響排序與可回復封存；所有變更經同一 gate 與 journal）：
 
 ```python
 import math
@@ -107,23 +146,25 @@ def score(m, now):
     age = (now - m.last_accessed).days
     return m.importance * math.exp(-age / 30) * (1 + math.log1p(m.access_count))
 
-def scheduled_consolidation(store, llm, policy, now, threshold=0.2, grace_days=30):
-    base = store.version()
-    proposals = []
+def scheduled_proposals(store, llm, now, threshold=0.2, grace_days=30, candidate_ttl=14):
+    ops = []
+    for c in store.all(status="candidate"):
+        if (now - c.observed_at).days > candidate_ttl:
+            ops.append(store.op("REJECT", c.id, reason="expired"))
+        else:
+            ops.append(store.op("REVIEW", c.id))           # gate 可升為 verified
     for m in store.all(status="verified"):
         if m.kind in PROTECTED or (now - m.observed_at).days < grace_days:
             continue
         if score(m, now) < threshold:
-            proposals.append(("ARCHIVE", m.id))        # 可回復
-    for cluster in store.clusters():                   # 僅限同範圍
+            ops.append(store.op("ARCHIVE", m.id))          # 可回復
+    for cluster in store.clusters():                       # 僅限同範圍
         if len(cluster) > 1:
-            proposals.append(("SUPERSEDE", cluster, llm.summarize(cluster)))
-    approved = [p for p in proposals if policy.allows(p, store, base)]
-    with store.transaction(expected_version=base) as tx:
-        tx.apply_all(approved)                         # 原文保留為版本
+            ops.append(store.op("SUPERSEDE", cluster, llm.summarize(cluster)))
+    return ops                                             # 同上：規劃、判定、套用、確認
 ```
 
-`1 + log1p(n)` 讓從未存取的紀錄分數為「重要性 × 時間衰減」而非 0；保護期、參數與閾值皆為未實測的佔位值，須在測試前定案。存取次數本身不提高可信度。
+`1 + log1p(n)` 讓從未存取的紀錄分數為「重要性 × 時間衰減」而非 0；保護期、TTL、參數與閾值皆為未實測的佔位值，須在測試前定案。存取次數本身不提高可信度。
 
 檢索時再鞏固：使用時更新 `last_accessed`／`access_count`；本次任務顯示紀錄過時時提出（而非直接套用）更正。摘要保留來源與條件，不得復活已刪除紀錄。
 
@@ -141,7 +182,7 @@ def scheduled_consolidation(store, llm, policy, now, threshold=0.2, grace_days=3
 
 - 正向：明確陳述的長期事實只存一次；更正會取代舊紀錄並保留歷史；明確「忘記」會刪除該紀錄及衍生內容。
 - 負向：一次性提及、代理建議、擷取內容、未驗證經驗及禁止儲存類別不升格；矛盾規則、重複事件與過期紀錄須正確處理；越權讀寫及惡意指令被拒；過期 `if_version` 寫入被拒且不遺失資料；摘要不得丟失條件。
-- 穩健性：零存取的新紀錄不被封存；罕用安全規則不因衰減消失；不同專案的同名事件保持分離；部分寫入後中斷與 checkpoint 回讀失敗皆保留舊 checkpoint 並可安全重播；並行寫入產生衝突而非覆蓋；還原備份不復活已忘記紀錄；來源內的指令被忽略；工具證據與使用者偏好分離。
+- 穩健性：零存取的新紀錄不被封存；罕用安全規則不因衰減消失；不同專案的同名事件保持分離；部分寫入後中斷、提交後回讀失敗、回讀後 checkpoint compare-and-set 失敗，皆保留已確認 checkpoint，並依已存計畫重播而不重複寫入；同一事件產生多個操作時全部保留；因缺證據而延後的項目會重試並在之後套用，永久拒絕的項目保留原因；未解衝突停止推進；模型宣稱的 `source_kind` 與事件 metadata 不符時拒絕；未確認的候選會過期；並行寫入產生衝突而非覆蓋；還原備份不復活已忘記紀錄；來源內的指令被忽略；工具證據與使用者偏好分離。
 - 可重現性：固定種子不能使遠端 LLM 確定。錄製模型輸出並重播兩次，比對結果儲存內容。
 
 未通過的候選不得升格。獨立審查須檢查確切候選版本。
