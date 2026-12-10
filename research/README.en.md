@@ -5,5 +5,6 @@ Optional, not execution policy. Record generic, synthetic or explicitly publisha
 - PAT-001: reproduce a race with a focused repeated regression, then minimal fix; verify normal behavior.
 - PAT-002: deterministic batch tests and bounded failure summaries, not model-mediated repetition.
 - PAT-003: test that failed acceptance conditions actually block release; verify exact candidate.
+- PAT-004: consolidate agent memory: extract stated durable facts, deduplicate, reconcile, decay and reorganize; see [memory consolidation](MEMORY-CONSOLIDATION.en.md).
 
 These are proposed transferable patterns, not measured benchmark claims.
