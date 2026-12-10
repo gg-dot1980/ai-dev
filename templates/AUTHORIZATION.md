@@ -4,41 +4,50 @@
 
 # 執行前授權清單（空白模板）
 
-僅在受控儲存區填寫，不保存憑證。使用者授權、平台權限及執行能力分開記錄。
+搭配 [PAT-005](../research/AUTHORIZATION.zh-TW.md)。僅在受控儲存區填寫，不保存憑證。使用者授權、平台權限及執行能力分開記錄。
 
 | 欄位 | 值 |
 |---|---|
-| 任務／Prompt 版本、擁有者、執行者／帳號 | TBD |
-| 觸發事件、時區、首次執行、查核提前量 | TBD |
+| 任務／Prompt 版本、清單版本、擁有者、執行者／帳號 | TBD |
+| 觸發事件、時區、首次執行、預檢提前量、通知方式 | TBD |
 | 工具／服務、實際執行環境 | TBD |
 | 資源、分支／路徑、資料範圍、可見性 | TBD |
-| 必要／選用操作、禁止操作、副作用 | TBD |
-| 使用者授權證據、有效期、撤銷條件 | TBD |
-| 平台實際權限及逐項核准限制 | TBD |
-| Preflight 環境、時間、方法、結果、證據 | TBD |
-| 狀態 READY / DEGRADED / BLOCKED 等 | TBD |
-| Blocker、受影響操作、使用者設定、下一步 | TBD |
+| 禁止操作 | TBD |
+| 使用者未回覆時的處理（預設 fail closed） | TBD |
+| 整體狀態 DRAFT / AUTH_PENDING / PREFLIGHT / READY / DEGRADED / BLOCKED | TBD |
 
-每個資源×操作單獨列項。未知不得標 READY；授權紀錄不能取代現行查核。
+每個資源 × 操作一列：
+
+| 資源 | 操作 | 必要／選用 | 使用者授權（證據、有效期） | 平台權限 | 執行能力 | 狀態 | 查核時間 | Blocker／負責人／下次查核 |
+|---|---|---|---|---|---|---|---|---|
+| TBD | read | 必要 | TBD | TBD | 未知 | AUTH_PENDING | TBD | TBD |
+
+狀態值：`APPROVED`、`AUTH_PENDING`、`DENIED`、`UNKNOWN`、`EXPIRED`、`PER_ACTION`（每次都需互動核准）。未知不得標 READY；必要操作未就緒時，DEGRADED 不算成功；授權紀錄不能取代每次事件的現行查核。敏感識別碼與完整錯誤訊息只放受控儲存，公開摘要須去識別。
+
+[English ↓](#english)
 
 <a id="english"></a>
 
 # Preflight authorization manifest (blank template)
 
-Complete only in controlled storage; no credentials. Record user grant, platform permission and runtime capability independently.
+For use with [PAT-005](../research/AUTHORIZATION.en.md). Complete only in controlled storage; no credentials. Record user grant, platform permission and runtime capability independently.
 
 | Field | Value |
 |---|---|
-| Task/prompt version, owner, executor/account | TBD |
-| Trigger, timezone, first run, preflight lead time | TBD |
+| Task/prompt version, manifest version, owner, executor/account | TBD |
+| Trigger, timezone, first run, preflight lead time, notification path | TBD |
 | Tool/service, actual runtime | TBD |
 | Resource, branch/path, data scope, visibility | TBD |
-| Required/optional and prohibited actions, side effects | TBD |
-| User authorization evidence, validity, revocation | TBD |
-| Effective platform permissions and per-action approvals | TBD |
-| Preflight environment, time, method, result, evidence | TBD |
-| Status READY / DEGRADED / BLOCKED etc. | TBD |
-| Blocker, affected operation, user configuration, next step | TBD |
+| Prohibited actions | TBD |
+| Handling when the user does not answer (default fail closed) | TBD |
+| Overall status DRAFT / AUTH_PENDING / PREFLIGHT / READY / DEGRADED / BLOCKED | TBD |
 
-List each resource × operation independently. Unknown is not READY; historical authorization never replaces live checks.
+One row per resource × operation:
 
+| Resource | Operation | Required/optional | User grant (evidence, validity) | Platform permission | Runtime capability | Status | Checked at | Blocker/owner/next check |
+|---|---|---|---|---|---|---|---|---|
+| TBD | read | Required | TBD | TBD | Unknown | AUTH_PENDING | TBD | TBD |
+
+Status values: `APPROVED`, `AUTH_PENDING`, `DENIED`, `UNKNOWN`, `EXPIRED`, `PER_ACTION` (interactive approval every time). Unknown is not READY; DEGRADED is not success while a required operation is not ready; historical authorization never replaces live checks at each event. Keep sensitive identifiers and full error messages in controlled storage; de-identify public summaries.
+
+[繁體中文 ↑](#zh-tw)

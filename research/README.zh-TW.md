@@ -6,5 +6,6 @@
 - PAT-002：確定性批次測試及有限失敗摘要，避免模型重複操作。
 - PAT-003：測試驗收失敗確實阻擋發布，核對確切候選版。
 - PAT-004：代理記憶重整：依來源分類萃取、去重、經確定性 policy gate 解決衝突、受保護的衰減、候選生命週期與 journal 式 checkpoint；見[記憶重整](MEMORY-CONSOLIDATION.zh-TW.md)。
+- PAT-005：執行前授權查核：事件驅動工作前分別確認使用者授權、平台權限與執行能力，未回覆即 fail closed，每次事件重新驗證；見[執行前授權](AUTHORIZATION.zh-TW.md)。
 
 以上為建議通用方法，不是實測 benchmark 結論。

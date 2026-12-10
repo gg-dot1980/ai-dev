@@ -175,7 +175,7 @@ class GateTests(unittest.TestCase):
 class OverlayParityTests(unittest.TestCase):
     @staticmethod
     def rule_ids(path):
-        return re.findall(r'\[(?:CL|CD|A|W|C|D|T|R)\d{2}(?:\.\d{2})?\]', path.read_text(encoding='utf-8'))
+        return re.findall(r'\[(?:CL|CD|PF|A|W|C|D|T|R)\d{2}(?:\.\d{2})?\]', path.read_text(encoding='utf-8'))
 
     def test_translation_rule_ids_match_in_order(self):
         for en, zh in (('AGENTS.md', 'AGENTS.zh-TW.md'),
@@ -185,7 +185,8 @@ class OverlayParityTests(unittest.TestCase):
                        ('profiles/claude-code/WORKFLOW.en.md', 'profiles/claude-code/WORKFLOW.zh-TW.md'),
                        ('docs/CORE.en.md', 'docs/CORE.zh-TW.md'),
                        ('docs/TESTING.en.md', 'docs/TESTING.zh-TW.md'),
-                       ('docs/RELEASE.en.md', 'docs/RELEASE.zh-TW.md')):
+                       ('docs/RELEASE.en.md', 'docs/RELEASE.zh-TW.md'),
+                       ('research/AUTHORIZATION.en.md', 'research/AUTHORIZATION.zh-TW.md')):
             with self.subTest(en=en):
                 left, right = self.rule_ids(ROOT / en), self.rule_ids(ROOT / zh)
                 self.assertTrue(left, 'missing rule IDs')

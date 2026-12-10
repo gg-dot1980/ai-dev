@@ -4,9 +4,10 @@
 
 # 變更紀錄
 
-## 未發布 — 執行前授權查核提案
+## 未發布 — 執行前授權查核研究參考
 
-- 新增雙語授權預檢指引及空白模板，說明與 PR #6（PAT-004）的互補關係；尚未升格核心或啟用排程。證據待重新生成。
+- 新增 `research/AUTHORIZATION.zh-TW.md` 與英文對應檔（PAT-005，穩定 ID PF01–PF08）及 `templates/AUTHORIZATION.md`：使用者授權、平台權限、執行能力分開查核；預檢提前量與未回覆時 fail closed；就緒狀態機，DEGRADED 不算整體成功；每次事件重新驗證；與 PAT-004 的權限邊界。模板改為資源 × 操作矩陣。僅為選讀參考，未由任何 Profile 採用；核心、Profile 規則與程式行為不變。
+- 跨 Profile 學習頁與 README 登記 PAT-005；發布白名單加入新檔；雙語一致性測試納入 PF 規則 ID 與新的成對檔案；重新產生證據。
 
 ## 未發布 — 記憶重整研究參考
 
@@ -79,9 +80,10 @@
 
 # Changelog
 
-## Unreleased — preflight authorization proposal
+## Unreleased — preflight authorization research reference
 
-- Add paired authorization preflight guides and blank template; explain relationship to PR #6 (PAT-004). No core adoption or scheduler enabled. Evidence regeneration pending.
+- Add `research/AUTHORIZATION.en.md` and its Traditional Chinese counterpart (PAT-005, stable IDs PF01–PF08) plus `templates/AUTHORIZATION.md`: separate checks of user grant, platform permission and runtime capability; preflight lead time and fail-closed handling without an answer; readiness states where DEGRADED never counts as overall success; revalidation at every event; authority boundary with PAT-004. The template becomes a resource × operation matrix. Optional reference only, adopted by no profile; core, profile rules and code behavior are unchanged.
+- Register PAT-005 in cross-profile learning and README; add the files to the release inventory; the bilingual parity test covers PF rule IDs and the new pair; regenerate evidence.
 
 ## Unreleased — memory consolidation research reference
 

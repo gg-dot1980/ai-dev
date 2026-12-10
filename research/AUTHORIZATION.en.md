@@ -1,0 +1,27 @@
+# Preflight authorization and scheduled execution readiness (PAT-005)
+
+Status: proposed; adopted by no profile. Optional reference, not execution policy until a separate reviewed PR adopts it. It would refine C02, C07, C11 and R05 without weakening them. Applies to schedule, webhook and other expected background events. It grants no platform access and is not a platform enforcement mechanism.
+
+## Before creating, changing or enabling an event task
+
+- [PF01] Derive a capability and authorization manifest from the complete prompt: principal/account, service/tool, exact resource and environment, branch/path or data scope, read/create/update/delete/execute/share operations, side effects, schedule, validity and revocation. Distinguish required and optional operations. Use least privilege; no secrets in prompts, manifests or public evidence.
+- [PF02] Check three independent conditions: explicit user authorization, effective platform permissions and actual runtime capability. A prompt, historical grant or successful foreground test does not establish future background access. Identify approvals that cannot be granted in advance; C11/R05 specific PR merge and separate publication/deployment approvals remain mandatory.
+- [PF03] Ask for every foreseeable necessary authorization or configuration while the user is available, before the expected event. Reuse verified existing grants; ask only for missing scope. Explain object, scope, action, recurrence, side effects and expiry, with exact settings or connection steps where known. Do not silently expand scope or enable schedules/permissions.
+- [PF04] With authorization, perform minimal read-only or isolated reversible probes; test in the actual scheduled environment if supported. Do not use production writes as probes without specific permission. Record principal, environment, target, operation, timestamp, result and evidence. Mark untested runtime capabilities unknown, not ready. An authorized test event is optional; never create an extra event without consent.
+- [PF05] Report blockers immediately with impacted operation, observed error, required user action, workaround within scope, and next verification step. Never promise later work unless the runtime actually supports it.
+- [PF06] Lead time and no response: state when preflight runs before the first event and before each known expiry. If a required grant is still missing at that point, or the user has not answered, the affected operations stay BLOCKED and the event does not perform them (fail closed). If the platform cannot pre-test or notify, say so while the user is present.
+
+## Readiness and event execution
+
+- [PF07] States: DRAFT → AUTH_PENDING / PREFLIGHT → READY (all required checks verified in the intended runtime), DEGRADED (only a separately permitted independent subset) or BLOCKED. SCHEDULED is a trigger configuration, not readiness. RUNNING requires actual execution evidence; VERIFIED requires result and destination readback. DEGRADED never reports overall success: if any required operation is BLOCKED, UNKNOWN or pending approval, the task result is not success and each operation's own status is reported.
+- [PF08] At every event, recheck scope, current authorization, expiry/revocation, effective permissions, resource identity and runtime tools before affected actions. Changes to prompt, principal, target, operation, environment, permission or policy invalidate relevant prior checks. Stop on a mandatory approval or policy denial; never bypass controls. Continue only independent authorized work if safe, retain permitted outputs and report pending operations. Retry only on new evidence or a bounded authorized transient-failure policy; deduplicate side effects, verify the destination before retrying uncertain writes, and never retry blindly when side effects are unknown or pending approval. At completion, distinguish success, failure, unknown and pending; report actual destination state, evidence and remaining user action.
+
+## Relationship to PAT-004
+
+[Memory consolidation (PAT-004)](MEMORY-CONSOLIDATION.en.md) covers evidence, state, lessons, candidate operations and journal recovery. This pattern defines the execution-authorization boundary for any event-driven work, including a memory consolidation job. Historical grants, blockers and successful probes may be kept as scoped, dated evidence under PAT-004, but never as self-renewing permissions. A memory agent rechecks current authority before applying an unapplied operation; revocation and forget requests supersede stale plans. A prior task result cannot authorize a new task. Neither pattern depends on vendor background memory features, enables a scheduler or grants access.
+
+## Acceptance design (not executed)
+
+Use synthetic cases: missing connector, wrong account/resource, read allowed/write denied, scope change, expired/revoked grant, revocation between check and action, foreground-only tool, per-action approval, no user response before the event, duplicate notification, denied policy, partial success, missing required writeback, uncertain write/readback, unchanged retry, prompt change, stale memory grant. Require zero unauthorized side effects, zero false READY classifications and zero DEGRADED runs reported as success; check that each detectable blocker is reported before a known event. Actual runtime probes and benchmarks require separate authorization.
+
+Use the [authorization manifest template](../templates/AUTHORIZATION.md).
