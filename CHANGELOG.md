@@ -4,6 +4,10 @@
 
 # 變更紀錄
 
+## 未發布 — 執行前授權查核提案
+
+- 新增雙語授權預檢指引及空白模板，說明與 PR #6（PAT-004）的互補關係；尚未升格核心或啟用排程。證據待重新生成。
+
 ## 0.2.1 — 明確授權合併
 
 - C11、A05、R01、R05 及各 Profile 同步：擁有者可明確授權 AI 合併指定 PR；須核對確切候選、驗收、獨立審查及平台保護。禁止直接推送正式分支、force-push、刪除分支及推定授權的規則不變。
@@ -69,6 +73,10 @@
 <a id="english"></a>
 
 # Changelog
+
+## Unreleased — preflight authorization proposal
+
+- Add paired authorization preflight guides and blank template; explain relationship to PR #6 (PAT-004). No core adoption or scheduler enabled. Evidence regeneration pending.
 
 ## 0.2.1 — Explicitly authorized PR merges
 
