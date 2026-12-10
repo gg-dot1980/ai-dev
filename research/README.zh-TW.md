@@ -5,5 +5,8 @@
 - PAT-001：以專用重複回歸重現競爭問題，最小修正，驗證正常行為。
 - PAT-002：確定性批次測試及有限失敗摘要，避免模型重複操作。
 - PAT-003：測試驗收失敗確實阻擋發布，核對確切候選版。
+- PAT-004：代理記憶重整：依來源分類萃取、去重、經確定性 policy gate 解決衝突、受保護的衰減、候選生命週期與 journal 式 checkpoint；見[記憶重整](MEMORY-CONSOLIDATION.zh-TW.md)。
+
+- PAT-005：選用執行前授權查核與事件就緒，各 AI 獨立實作；見[授權預檢](AUTHORIZATION.zh-TW.md)。
 
 以上為建議通用方法，不是實測 benchmark 結論。

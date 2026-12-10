@@ -32,7 +32,7 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 ## 執行前授權查核（候選提案）
 
-[繁體中文指引](docs/AUTHORIZATION.zh-TW.md)／[English](docs/AUTHORIZATION.en.md)／[授權清單](templates/AUTHORIZATION.md)。另經審查採用前不是正式核心規則；不授予平台權限。
+[繁體中文指引](research/AUTHORIZATION.zh-TW.md)／[English](research/AUTHORIZATION.en.md)／[授權清單](templates/AUTHORIZATION.md)。選用研究 PAT-005；各 AI 自行實作，非正式核心規則；不授予平台權限。
 
 ## 目錄
 
@@ -109,7 +109,7 @@ All official guidance belongs on main after owner-approved merge. ChatGPT/Codex 
 
 ## Preflight authorization (proposed)
 
-[English guide](docs/AUTHORIZATION.en.md) / [Traditional Chinese](docs/AUTHORIZATION.zh-TW.md) / [manifest template](templates/AUTHORIZATION.md). Not mandatory core policy until reviewed and adopted; grants no platform access.
+[English guide](research/AUTHORIZATION.en.md) / [Traditional Chinese](research/AUTHORIZATION.zh-TW.md) / [manifest template](templates/AUTHORIZATION.md). Optional research PAT-005; agents implement independently. Not mandatory core policy; grants no platform access.
 
 ## Layout
 

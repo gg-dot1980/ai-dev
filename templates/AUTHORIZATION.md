@@ -4,7 +4,7 @@
 
 # 執行前授權清單（空白模板）
 
-僅在受控儲存區填寫，不保存憑證。使用者授權、平台權限及執行能力分開記錄。
+選用模板；各 AI 可自行調整或不用。僅在受控儲存區填寫，不保存憑證。使用者授權、平台權限及執行能力分開記錄。
 
 | 欄位 | 值 |
 |---|---|
@@ -19,13 +19,19 @@
 | 狀態 READY / DEGRADED / BLOCKED 等 | TBD |
 | Blocker、受影響操作、使用者設定、下一步 | TBD |
 
-每個資源×操作單獨列項。未知不得標 READY；授權紀錄不能取代現行查核。
+每個資源×操作可分列下表（欄位為參考，非強制介面）。
+
+| 資源／操作 | 必要性／依賴 | 使用者授權／證據 | 平台權限／證據 | 環境能力／證據 | 檢查時間／有效期 | Blocker／負責人／期限／下一步 |
+|---|---|---|---|---|---|---|
+| TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+
+未知不得標 READY；授權紀錄不能取代現行查核。
 
 <a id="english"></a>
 
 # Preflight authorization manifest (blank template)
 
-Complete only in controlled storage; no credentials. Record user grant, platform permission and runtime capability independently.
+Optional template; each AI may adapt or omit it. Complete only in controlled storage; no credentials. Record user grant, platform permission and runtime capability independently.
 
 | Field | Value |
 |---|---|
@@ -40,5 +46,11 @@ Complete only in controlled storage; no credentials. Record user grant, platform
 | Status READY / DEGRADED / BLOCKED etc. | TBD |
 | Blocker, affected operation, user configuration, next step | TBD |
 
-List each resource × operation independently. Unknown is not READY; historical authorization never replaces live checks.
+An illustrative per-resource × action matrix (not a mandatory interface):
+
+| Resource/action | Required/dependencies | User grant/evidence | Platform permission/evidence | Runtime capability/evidence | Checked/expiry | Blocker/owner/due/next step |
+|---|---|---|---|---|---|---|
+| TBD | TBD | TBD | TBD | TBD | TBD | TBD |
+
+ Unknown is not READY; historical authorization never replaces live checks.
 
