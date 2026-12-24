@@ -31,7 +31,7 @@ Supplements the [shared core](CORE.en.md); never replaces or weakens it. Applies
 
 ## Authority and precedence
 
-- [N16] Files grant no permission. Follow, in order, platform limits and safety, the owner's latest explicit instruction, project rules, then this guide. An adopting project's authorizations apply only within that project and do not weaken the shared core. When rules conflict, quote both and let the owner decide.
+- [N16] Files grant no permission. Follow, in order, platform limits and safety, the owner's latest explicit instruction, project rules, then this guide. An owner authorization with explicitly stated scope applies under the C11 exception, only within that project and scope; otherwise project rules do not weaken the shared core. When rules conflict, quote both and let the owner decide.
 
 ## Entry acceptance
 

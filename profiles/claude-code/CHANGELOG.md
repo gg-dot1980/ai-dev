@@ -1,5 +1,9 @@
 # Changelog / 變更紀錄
 
+## 1.1.2
+- EN: Follow core v0.2.2: merge rules include the C11 exception for owner authorizations with an explicitly stated scope. Profile rules unchanged.
+- 繁中：遵循核心 v0.2.2：合併規則包含 C11 擁有者限定範圍授權例外。Profile 規則不變。
+
 ## 1.1.1
 - EN: Follow core v0.2.1: specific user-authorized PR merges only, after required verification and independent review; no direct formal-branch pushes. Adds CL13: merge with the reviewed head SHA pinned and verify the result.
 - 繁中：遵循核心 v0.2.1：僅於必要驗證與獨立審查後，依使用者明確授權合併指定 PR；禁止直接推送正式分支。新增 CL13：合併時固定已審查 head SHA 並驗證結果。
