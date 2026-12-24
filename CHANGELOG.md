@@ -4,6 +4,12 @@
 
 # 變更紀錄
 
+## 未發布 — 共用入口、協作規範與初始任務
+
+- 新增 `docs/COLLABORATION.zh-TW.md` 與英文對應檔（N01–N18）：無記憶入口、角色、交接、發布、完成層級、證據與入口驗收。補充核心，C01–C13 與各 Profile 規則不變。
+- 新增 `start/`：使用者、ChatGPT／Codex、Claude／Claude Code 各自的初始任務；新增 `templates/PROJECT-ENTRY.md` 供其他專案建立入口。
+- `AGENTS.md` 新增 A07，`CLAUDE.md`、README 加入導覽；中英規則 ID 測試納入新規範，發布白名單加入新檔並重新產生證據。
+
 ## 未發布 — 執行前授權查核（PAT-005）
 
 - 新增 `research/AUTHORIZATION.zh-TW.md` 與英文對應檔（PAT-005）及選用模板 `templates/AUTHORIZATION.md`：使用者授權、平台權限、執行能力分開查核，就緒狀態，每次事件重新驗證，與 PAT-004 的權限邊界。各 AI 自行選擇實作或不採用；不修改核心或 Profile、不啟用排程。
@@ -79,6 +85,12 @@
 <a id="english"></a>
 
 # Changelog
+
+## Unreleased — shared entry, collaboration guide and initial tasks
+
+- Add `docs/COLLABORATION.en.md` and its Traditional Chinese counterpart (N01–N18): memory-free entry, roles, handoff, release, completion levels, evidence and entry acceptance. Supplements the core; C01–C13 and profile rules are unchanged.
+- Add `start/` with separate initial tasks for the user, ChatGPT / Codex and Claude / Claude Code; add `templates/PROJECT-ENTRY.md` for creating entries in other projects.
+- Add A07 to `AGENTS.md` and navigation to `CLAUDE.md` and README; include the new guide in the paired rule-ID test, add the files to the release inventory and regenerate evidence.
 
 ## Unreleased — preflight authorization (PAT-005)
 

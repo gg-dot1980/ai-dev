@@ -6,6 +6,10 @@
 
 這是提出公開 Draft PR 審查的 v0.2.1 候選概念驗證（POC），尚未核准合併或發布。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
 
+## 從這裡開始
+
+沒有記憶的新對話或第一次使用，請依身分完成初始任務：[使用者](start/USER-START.md)、[ChatGPT／Codex](start/CHATGPT-START.md)、[Claude／Claude Code](start/CLAUDE-START.md)。共同規則見[入口與協作規範](docs/COLLABORATION.zh-TW.md)；在其他專案建立入口時使用[專案入口範本](templates/PROJECT-ENTRY.md)。
+
 ## 新專案啟動表
 
 複製空白表：[繁體中文](templates/PROJECT-INTAKE.zh-TW.md)／[English](templates/PROJECT-INTAKE.en.md)。先填前五項即可起草，其餘於相關操作前確認；沿用已知資訊，不填秘密，填表不授予發布權限。執行指引與表格可依語言分檔，其他共用頁維持雙語。
@@ -82,6 +86,10 @@ AI 啟動新專案時（不是單純瀏覽或維護既有專案），必須向�
 # AI Development Workflow v0.2.1 POC
 
 This v0.2.1 proof-of-concept candidate is proposed for review in a public Draft PR, not approved for merge or release. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
+
+## Start here
+
+For a new conversation without memory or a first visit, complete the initial tasks for your role: [user](start/USER-START.md), [ChatGPT / Codex](start/CHATGPT-START.md), [Claude / Claude Code](start/CLAUDE-START.md). Shared rules are in the [entry and collaboration guide](docs/COLLABORATION.en.md); to create an entry in another project, use the [project entry template](templates/PROJECT-ENTRY.md).
 
 ## New project kickoff form
 
