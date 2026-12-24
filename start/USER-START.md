@@ -32,6 +32,15 @@
 
 合併與發布授權、公開或私人、權限與金鑰、付費、重大產品取捨，以及兩個 AI 意見不同時採用哪一案。
 
+不想逐一核准時，可以給限定範圍的常設授權（C11 例外）。範圍與條件要寫清楚，沒寫到的仍依預設規則：
+
+```text
+在 <owner/repo>，<角色> 可以在 <條件，例如必要測試全過> 時 <動作，例如合併 PR>，不必每次問我。
+不包含：<例如部署、權限、其他 repo>。有效到我撤回為止。
+```
+
+請 AI 把原話、日期與範圍記在該專案。
+
 [English ↓](#english)
 
 <a id="english"></a>
@@ -65,5 +74,14 @@ If you cannot read a file, stop and tell me. Do not guess.
 ## Decisions only you make
 
 Merge and release authorization, public or private visibility, permissions and keys, spending, major product trade-offs, and which option to take when two AIs disagree.
+
+To avoid approving each item, you may give a standing authorization with a stated scope (the C11 exception). State the scope and conditions; anything unstated follows the default rules:
+
+```text
+In <owner/repo>, <role> may <action, e.g. merge PRs> when <condition, e.g. all required tests pass> without asking me each time.
+Not included: <e.g. deployment, permissions, other repositories>. Valid until I revoke it.
+```
+
+Ask the AI to record your words, the date and the scope in that project.
 
 [繁體中文 ↑](#zh-tw)
