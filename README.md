@@ -4,7 +4,7 @@
 
 # AI 開發工作流 v0.2.1 POC
 
-這是提出公開 Draft PR 審查的 v0.2.1 候選概念驗證（POC），尚未核准合併或發布。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
+這是 v0.2.1 概念驗證（POC）。main 上的規範已生效；合併進 main 不等於正式發布或已完成各環境驗收。公開此工具包不等於完整部署流程或生產驗收。目標是把規格、測試、可追溯產物、部署、健康檢查、回復與交接拆成可驗證步驟。**不是特定應用程式的驗收或生產發布許可。**
 
 ## 從這裡開始
 
@@ -32,7 +32,7 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 ## AI 專屬指引
 
-所有正式規範統一至 main（本 PR 尚待合併）。ChatGPT／Codex 讀 [AGENTS.md](AGENTS.md)，預設套用 [Work Profile](profiles/chatgpt-work/AGENTS.zh-TW.md)；Claude Code 讀 [CLAUDE.md](CLAUDE.md)，自動引入[核心](docs/CORE.zh-TW.md)與 [Claude Profile](profiles/claude-code/CLAUDE.zh-TW.md)。每條 Profile 規則標明 `adds`／`refines`／`maps`，只能新增或加嚴核心；差異見[對照表](profiles/COMPARISON.md)。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支。擁有者可親自合併，或於必要驗收及獨立審查後明確授權 AI 合併指定 PR（C11、R05）；不推定授權。
+所有正式規範以 main 為準，未合併的內容不生效。ChatGPT／Codex 讀 [AGENTS.md](AGENTS.md)，預設套用 [Work Profile](profiles/chatgpt-work/AGENTS.zh-TW.md)；Claude Code 讀 [CLAUDE.md](CLAUDE.md)，自動引入[核心](docs/CORE.zh-TW.md)與 [Claude Profile](profiles/claude-code/CLAUDE.zh-TW.md)。由提示詞指定先讀 `AGENTS.md` 的一般對話，依所屬產品選用 Profile（A02）。每條 Profile 規則標明 `adds`／`refines`／`maps`，只能新增或加嚴核心；差異見[對照表](profiles/COMPARISON.md)。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支。擁有者可親自合併，或於必要驗收及獨立審查後明確授權 AI 合併指定 PR（C11、R05）；不推定授權。
 
 ## 執行前授權查核（選用研究 PAT-005）
 
@@ -85,7 +85,7 @@ AI 啟動新專案時（不是單純瀏覽或維護既有專案），必須向�
 
 # AI Development Workflow v0.2.1 POC
 
-This v0.2.1 proof-of-concept candidate is proposed for review in a public Draft PR, not approved for merge or release. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
+This is the v0.2.1 proof of concept (POC). Guidance on main is in effect; being merged to main does not mean a formal release or completed acceptance in every environment. Publishing this toolkit is not acceptance of a complete deployment workflow or production readiness. Its purpose is to separate specifications, tests, traceable artifacts, deployment, health checks, rollback and handoff into verifiable stages. **It is not application-specific acceptance or production-release permission.**
 
 ## Start here
 
@@ -113,7 +113,7 @@ The example builds fixed JSON artifacts and SHA-256 digests, then simulates base
 
 ## AI profiles
 
-All official guidance belongs on main after owner-approved merge. ChatGPT/Codex read [AGENTS.md](AGENTS.md) and apply the [Work profile](profiles/chatgpt-work/AGENTS.md) by default; Claude Code reads [CLAUDE.md](CLAUDE.md), which imports the [core](docs/CORE.en.md) and the [Claude profile](profiles/claude-code/CLAUDE.md). Every profile rule is tagged `adds`/`refines`/`maps` and may only add to or tighten the core; see the [comparison](profiles/COMPARISON.md) and [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; direct formal-branch pushes are prohibited. The owner may merge personally or explicitly authorize AI to merge a specific PR after required acceptance and independent review (C11, R05). No implied permission.
+Main is authoritative for all official guidance; unmerged content is not in effect. ChatGPT/Codex read [AGENTS.md](AGENTS.md) and apply the [Work profile](profiles/chatgpt-work/AGENTS.md) by default; Claude Code reads [CLAUDE.md](CLAUDE.md), which imports the [core](docs/CORE.en.md) and the [Claude profile](profiles/claude-code/CLAUDE.md). Plain chats told to read `AGENTS.md` first choose the profile for their own product (A02). Every profile rule is tagged `adds`/`refines`/`maps` and may only add to or tighten the core; see the [comparison](profiles/COMPARISON.md) and [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; direct formal-branch pushes are prohibited. The owner may merge personally or explicitly authorize AI to merge a specific PR after required acceptance and independent review (C11, R05). No implied permission.
 
 ## Preflight authorization (optional research PAT-005)
 
