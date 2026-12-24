@@ -8,11 +8,11 @@
     "commit": "cb26080f6549a420e784b83a410e28e142191f3c",
     "agents_blob": "cd624117cf3249d2acdb34d9345bb066283cabda"
   },
-  "migration": "C01–C08 and C10 preserved from historical core; C09 changes language layout; C11–C13 add PR-only, efficiency and evidence rules. Canonical core lives on main after owner-approved merge. No duplicate snapshot or automatic sync. v0.2.0: C11 marked as refining C07; core version decoupled from toolkit VERSION; rule-text digests pinned. v0.2.1: C11 permits specific, explicitly authorized AI PR merges subject to verification and independent review; direct pushes remain prohibited. v0.2.2: C11 adds an exception for owner authorizations with explicitly stated scope.",
+  "migration": "C01–C08 and C10 preserved from historical core; C09 changes language layout; C11–C13 add PR-only, efficiency and evidence rules. Canonical core lives on main after owner-approved merge. No duplicate snapshot or automatic sync. v0.2.0: C11 marked as refining C07; core version decoupled from toolkit VERSION; rule-text digests pinned. v0.2.1: C11 permits specific, explicitly authorized AI PR merges subject to verification and independent review; direct pushes remain prohibited. v0.2.2: C11 lets a scoped owner authorization replace per-PR approval; other safeguards remain unless a waiver is named.",
   "version_policy": "The core version changes only when core rule text changes; it is independent of the toolkit VERSION. profiles/REGISTRY.json and every PROFILE.json must state this core_version.",
   "rules_sha256": {
-    "en": "7b1ab9bff2b0a9623e8ddb543ebaa50ccd72d7cfba3fd664d9437d1fc83c9e2c",
-    "zh-TW": "8645f719d3fdd2f84c0d7a5d04ff6588bc3fc537b9b2c45145caffe6e16788de"
+    "en": "31eb7af78a39053cad998450a7844691335602d729ab6eb546603c9e7949f7c9",
+    "zh-TW": "92ed94cad6c141f5dc77a1a7617234793109d9f48a0cf23dd4061b9703985139"
   },
   "rules_normalization": "Text after the '# Execution rules' / '# 執行規則' heading; strip leading '- ' and '[Cnn] ' rule IDs and surrounding whitespace, drop blank lines, join with LF plus a trailing LF, then SHA-256 (UTF-8). Checked offline by tests/test_hardening.py; a core change must update these digests in the same reviewed PR."
 }

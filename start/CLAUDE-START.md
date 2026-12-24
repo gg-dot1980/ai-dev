@@ -4,7 +4,7 @@
 
 # Claude／Claude Code 初始任務
 
-1. **確認入口**：Claude Code 開啟專案後，確認原生入口 `CLAUDE.md` 及其引入內容已載入（沒有時為 `AGENTS.md`）；一般對話與排程須自行取得 repo 並讀取。規則以本次 checkout 或 ref 為準；審查 PR 時讀候選版本。檔案不存在就改讀 README 或既有協定；無法讀取就回報原因。
+1. **確認入口**：Claude Code 開啟專案後，確認原生入口 `CLAUDE.md` 及其引入內容已載入（沒有時為 `AGENTS.md`）；一般對話與排程須自行取得 repo 並讀取。若 checkout 是 PR 候選版本，自動載入的規則可能尚未生效；權限與安全以目標分支上已生效的版本為準。檔案不存在就改讀 README 或既有協定；無法讀取就回報原因。
 2. **確認角色與授權**：依提示詞、專案入口或明確的任務內容。能判斷就不追問；不明確時先做唯讀工作。帳號記憶只作線索，與 repo 或使用者最新指示不符時以後者為準。
 3. **查目前狀態**：需要修改或交接時 fetch 最新 main，查進行中的分支與未結交接，避免重複；只查任務需要的部分，研究或獨立任務可略過。
 4. **依角色開始**
@@ -22,7 +22,7 @@
 
 # Claude / Claude Code initial tasks
 
-1. **Confirm the entry**: after Claude Code opens the project, confirm that the native entry `CLAUDE.md` and its imports are loaded (or `AGENTS.md` when there is none); plain chats and schedules must obtain the repository and read it. Take rules from the checkout or ref for this task, or from the candidate when reviewing a PR. If no entry exists, use the README or existing protocol; if it is inaccessible, report why.
+1. **Confirm the entry**: after Claude Code opens the project, confirm that the native entry `CLAUDE.md` and its imports are loaded (or `AGENTS.md` when there is none); plain chats and schedules must obtain the repository and read it. If the checkout is a PR candidate, automatically loaded rules may not be in effect yet; permissions and safety follow the version in effect on the target branch. If no entry exists, use the README or existing protocol; if it is inaccessible, report why.
 2. **Confirm role and authorization**: follow the prompt, project entry or explicit task. Do not ask when the role is clear; otherwise start with read-only work. Account memory is only a lead; when it differs from the repository or the user's latest instruction, follow the latter.
 3. **Check the current state**: before changes or handoffs, fetch the latest main and check active branches and open handoffs to avoid duplicate work; check only what the task needs, and skip this for research or standalone tasks.
 4. **Start by role**

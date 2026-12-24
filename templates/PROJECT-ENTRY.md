@@ -28,7 +28,7 @@
 
 ## 規則
 - 交接與發布：<唯一佇列、期限、取代方式>
-- 常設授權（C11 例外）：<擁有者原話、日期、範圍、條件、不包含；沒有就寫無>
+- 常設授權（C11 例外）：<擁有者原話、日期、範圍、條件、不包含、指明免除的保障；沒有就寫無>
 - 禁止：<機密、正式資料、排程、權限、直接推送>
 
 ## 規則衝突時
@@ -79,7 +79,7 @@ Goal: <one sentence>. Done means: <what production achieves>.
 
 ## Rules
 - Handoff and release: <single queue, deadlines, how to supersede>
-- Standing authorization (C11 exception): <owner's words, date, scope, conditions, exclusions; or none>
+- Standing authorization (C11 exception): <owner's words, date, scope, conditions, exclusions, named waivers; or none>
 - Prohibited: <secrets, production data, schedules, permissions, direct pushes>
 
 ## When rules conflict
