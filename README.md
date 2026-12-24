@@ -8,7 +8,7 @@
 
 ## 從這裡開始
 
-沒有記憶的新對話或第一次使用，請依身分完成初始任務：[使用者](start/USER-START.md)、[ChatGPT／Codex](start/CHATGPT-START.md)、[Claude／Claude Code](start/CLAUDE-START.md)。共同規則見[入口與協作規範](docs/COLLABORATION.zh-TW.md)；在其他專案建立入口時使用[專案入口範本](templates/PROJECT-ENTRY.md)。
+沒有記憶的新對話或第一次使用，可依身分參考初始任務（選用）：[使用者](start/USER-START.md)、[ChatGPT／Codex](start/CHATGPT-START.md)、[Claude／Claude Code](start/CLAUDE-START.md)。共同規則見[入口與協作規範](docs/COLLABORATION.zh-TW.md)；在其他專案建立入口時使用[專案入口範本](templates/PROJECT-ENTRY.md)。
 
 ## 新專案啟動表
 
@@ -89,7 +89,7 @@ This v0.2.1 proof-of-concept candidate is proposed for review in a public Draft 
 
 ## Start here
 
-For a new conversation without memory or a first visit, complete the initial tasks for your role: [user](start/USER-START.md), [ChatGPT / Codex](start/CHATGPT-START.md), [Claude / Claude Code](start/CLAUDE-START.md). Shared rules are in the [entry and collaboration guide](docs/COLLABORATION.en.md); to create an entry in another project, use the [project entry template](templates/PROJECT-ENTRY.md).
+For a new conversation without memory or a first visit, optional initial tasks are available by role: [user](start/USER-START.md), [ChatGPT / Codex](start/CHATGPT-START.md), [Claude / Claude Code](start/CLAUDE-START.md). Shared rules are in the [entry and collaboration guide](docs/COLLABORATION.en.md); to create an entry in another project, use the [project entry template](templates/PROJECT-ENTRY.md).
 
 ## New project kickoff form
 

@@ -6,4 +6,4 @@
 - [A04] 驗收時讀[測試規範](docs/TESTING.zh-TW.md)，發布前讀[發布規範](docs/RELEASE.zh-TW.md)。其他 Profile 與[研究](research/README.zh-TW.md)只按需查閱。
 - [A05] PR-only：僅在明確授權的任務分支提交 Draft PR 所需 Commit。不得直接推送或更新正式分支、force-push 或刪除分支。擁有者可親自合併，或依 C11、R05 於必要驗證及獨立審查後明確授權 AI 合併指定 PR。不推定授權；其他外部操作須另行授權。例外：擁有者明確指出範圍的授權，在該範圍內優先（C11）。
 - [A06] 英文／繁中對應規則同批維護，共用程式與資料保持單一來源。採用專案記錄確切框架 commit 與 Profile 版本。本框架不授予權限，也不是平台強制控制。
-- [A07] 假設沒有記憶。新對話與使用者從 [start/](start/README.md) 開始；共用的入口、角色、交接與完成規則見[協作規範](docs/COLLABORATION.zh-TW.md)。只補充核心，不得削弱。
+- [A07] 任務涉及入口、角色、交接或發布時讀[協作規範](docs/COLLABORATION.zh-TW.md)；它適用於所有 AI，不得削弱核心。[start/](start/README.md) 是給無記憶對話的選用上手說明。
