@@ -175,7 +175,7 @@ class GateTests(unittest.TestCase):
 class OverlayParityTests(unittest.TestCase):
     @staticmethod
     def rule_ids(path):
-        return re.findall(r'\[(?:CL|CD|A|W|C|D|T|R)\d{2}(?:\.\d{2})?\]', path.read_text(encoding='utf-8'))
+        return re.findall(r'\[(?:CL|CD|A|W|C|D|T|R|N)\d{2}(?:\.\d{2})?\]', path.read_text(encoding='utf-8'))
 
     def test_translation_rule_ids_match_in_order(self):
         for en, zh in (('AGENTS.md', 'AGENTS.zh-TW.md'),
@@ -184,6 +184,7 @@ class OverlayParityTests(unittest.TestCase):
                        ('profiles/claude-code/CLAUDE.md', 'profiles/claude-code/CLAUDE.zh-TW.md'),
                        ('profiles/claude-code/WORKFLOW.en.md', 'profiles/claude-code/WORKFLOW.zh-TW.md'),
                        ('docs/CORE.en.md', 'docs/CORE.zh-TW.md'),
+                       ('docs/COLLABORATION.en.md', 'docs/COLLABORATION.zh-TW.md'),
                        ('docs/TESTING.en.md', 'docs/TESTING.zh-TW.md'),
                        ('docs/RELEASE.en.md', 'docs/RELEASE.zh-TW.md')):
             with self.subTest(en=en):
