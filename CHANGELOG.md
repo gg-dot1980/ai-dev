@@ -8,6 +8,7 @@
 
 - 新增 `docs/COLLABORATION.zh-TW.md` 與英文對應檔（N01–N18）：無記憶入口、角色、交接、發布、完成層級、證據與入口驗收。補充核心，各 Profile 規則不變。
 - 核心 v0.2.2：C11 新增擁有者限定範圍授權例外，明確指出範圍與授權時不受逐一 PR 核准限制；A05、R05、N16 同步，使用者初始任務附授權寫法。Claude Profile 1.1.2、Work Profile 1.2.2 只更新核心版本。
+- 依 ChatGPT 對 `a7637e9` 的審查修訂 N01、N03–N05、N08–N10、N16–N18：保留原生入口、依任務 ref 讀規則、區分不存在與無法讀取、五題僅用於冷啟動驗收、四層權限順序；使用者開場縮為兩行，`start/` 改為選用。
 - 新增 `start/`：使用者、ChatGPT／Codex、Claude／Claude Code 各自的初始任務；新增 `templates/PROJECT-ENTRY.md` 供其他專案建立入口。
 - `AGENTS.md` 新增 A07，`CLAUDE.md`、README 加入導覽；中英規則 ID 測試納入新規範，發布白名單加入新檔並重新產生證據。
 
@@ -91,6 +92,7 @@
 
 - Add `docs/COLLABORATION.en.md` and its Traditional Chinese counterpart (N01–N18): memory-free entry, roles, handoff, release, completion levels, evidence and entry acceptance. Supplements the core; profile rules are unchanged.
 - Core v0.2.2: C11 gains an exception for owner authorizations with an explicitly stated scope, which need no per-PR approval; A05, R05 and N16 follow, and the user initial tasks show how to write one. Claude profile 1.1.2 and Work profile 1.2.2 update only the core version.
+- Revise N01, N03–N05, N08–N10 and N16–N18 after ChatGPT's review of `a7637e9`: keep native entries, read rules from the task ref, distinguish absent from inaccessible, use the five questions only for cold-start acceptance and define four authority layers; the user opening shrinks to two lines and `start/` becomes optional.
 - Add `start/` with separate initial tasks for the user, ChatGPT / Codex and Claude / Claude Code; add `templates/PROJECT-ENTRY.md` for creating entries in other projects.
 - Add A07 to `AGENTS.md` and navigation to `CLAUDE.md` and README; include the new guide in the paired rule-ID test, add the files to the release inventory and regenerate evidence.
 

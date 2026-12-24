@@ -19,8 +19,8 @@
 | 發布 | | | |
 
 ## 目前狀態怎麼查
-1. 正式版本：<端點或紀錄>
-2. 待發布與未結事項：<唯一佇列及最新一筆的位置>
+1. 正式版本：<端點或紀錄；沒有就寫不適用>
+2. 待發布與未結事項：<既有佇列及最新一筆的位置>
 3. 下一步：<檔案與段落>
 
 ## 建置與測試
@@ -32,13 +32,16 @@
 - 禁止：<機密、正式資料、排程、權限、直接推送>
 
 ## 規則衝突時
-使用者最新明確指示 → <專案協定> → 本檔 → 歷史文件
+1. 平台限制與安全：不可繞過
+2. 擁有者授權：以明確指出的範圍為限
+3. 已採用的共用核心：<框架與 commit；沒有就寫無>
+4. 專案規則：<專案協定> → 本檔 → 歷史文件
 
 ## 初始任務
 <各 AI 與使用者的初始任務連結>
 ```
 
-有 Claude Code 時，另建 `CLAUDE.md`：
+有 Claude Code 時可另建 `CLAUDE.md`。若 `AGENTS.md` 會選擇其他 AI 的 Profile，改為直接引入核心與 Claude Profile：
 
 ```markdown
 @AGENTS.md
@@ -67,8 +70,8 @@ Goal: <one sentence>. Done means: <what production achieves>.
 | Release | | | |
 
 ## Finding the current state
-1. Live version: <endpoint or record>
-2. Pending releases and open items: <the single queue and where its latest item is>
+1. Live version: <endpoint or record, or not applicable>
+2. Pending releases and open items: <the existing queue and where its latest item is>
 3. Next step: <file and section>
 
 ## Build and test
@@ -80,13 +83,16 @@ Goal: <one sentence>. Done means: <what production achieves>.
 - Prohibited: <secrets, production data, schedules, permissions, direct pushes>
 
 ## When rules conflict
-Latest explicit user instruction → <project protocol> → this file → historical documents
+1. Platform limits and safety: never bypassed
+2. Owner authorization: only within its explicitly stated scope
+3. Adopted shared core: <framework and commit, or none>
+4. Project rules: <project protocol> → this file → historical documents
 
 ## Initial tasks
 <links for each AI and the user>
 ```
 
-With Claude Code, also create `CLAUDE.md`:
+With Claude Code, you may also create `CLAUDE.md`. If `AGENTS.md` selects another agent's profile, import the core and Claude profile directly instead:
 
 ```markdown
 @AGENTS.md

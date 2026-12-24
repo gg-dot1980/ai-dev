@@ -4,7 +4,7 @@
 
 # 從這裡開始
 
-假設參與者沒有任何記憶。依身分選一份，做完初始任務再開始工作。
+選用的上手說明，給沒有記憶或第一次接手的參與者。已由原生入口取得規則與任務時可直接開始。
 
 | 你是 | 初始任務 |
 | --- | --- |
@@ -21,7 +21,7 @@
 
 # Start here
 
-Assume participants have no memory. Pick one page and finish its initial tasks before starting work.
+Optional onboarding for participants without memory or new to the project. If the native entry already provides the rules and task, start directly.
 
 | You are | Initial tasks |
 | --- | --- |
