@@ -6,7 +6,7 @@
 
 ## 未發布 — 冷啟動實測後的入口修正
 
-- A02 補上由提示詞指定讀取 `AGENTS.md` 的一般對話與排程該用哪個 Profile；產品不明時只遵守共用核心。
+- A02 補上由提示詞指定讀取 `AGENTS.md` 的一般對話與排程該用哪個 Profile；產品不明時只遵守共用核心；並註明 Profile 不代表工具或權限、排程須在自己的指示中寫明入口。
 - README 移除合併後已過時的「尚待合併」「尚未核准」文字，改為不隨 PR 狀態變動的說明；合併授權摘要補上 C11 例外。核心與 Profile 規則不變。
 
 ## 未發布 — 共用入口、協作規範與初始任務
@@ -95,7 +95,7 @@
 
 ## Unreleased — entry fixes after a cold-start test
 
-- A02 states which profile applies to plain chats and schedules told to read `AGENTS.md`; when the product is unknown, only the shared core applies.
+- A02 states which profile applies to plain chats and schedules told to read `AGENTS.md`; when the product is unknown, only the shared core applies. It also notes that a profile implies no tools or permissions and that schedules must name their entry in their own instructions.
 - README drops the pending-merge and not-approved wording that became outdated after merging, replacing it with text that does not depend on PR status, and its merge summary now mentions the C11 exception. Core and profile rules are unchanged.
 
 ## Unreleased — shared entry, collaboration guide and initial tasks

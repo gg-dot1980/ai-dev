@@ -32,7 +32,7 @@ python3 run_example.py --out /tmp/ai-dev-negative-output --negative
 
 ## AI 專屬指引
 
-所有正式規範以 main 為準，未合併的內容不生效。ChatGPT／Codex 讀 [AGENTS.md](AGENTS.md)，預設套用 [Work Profile](profiles/chatgpt-work/AGENTS.zh-TW.md)；Claude Code 讀 [CLAUDE.md](CLAUDE.md)，自動引入[核心](docs/CORE.zh-TW.md)與 [Claude Profile](profiles/claude-code/CLAUDE.zh-TW.md)。由提示詞指定先讀 `AGENTS.md` 的一般對話，依所屬產品選用 Profile（A02）。每條 Profile 規則標明 `adds`／`refines`／`maps`，只能新增或加嚴核心；差異見[對照表](profiles/COMPARISON.md)。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支。擁有者可親自合併，或於必要驗收及獨立審查後明確授權 AI 合併指定 PR；明確指出範圍的常設授權可省去逐一核准，其他保障仍依 C11、R05 執行。不推定授權。
+所有正式規範以 main 為準，未合併的內容不生效。ChatGPT／Codex 讀 [AGENTS.md](AGENTS.md)，預設套用 [Work Profile](profiles/chatgpt-work/AGENTS.zh-TW.md)；Claude Code 讀 [CLAUDE.md](CLAUDE.md)，自動引入[核心](docs/CORE.zh-TW.md)與 [Claude Profile](profiles/claude-code/CLAUDE.zh-TW.md)。由提示詞指定先讀 `AGENTS.md` 的一般對話與排程，依所屬產品選用 Profile（A02）。每條 Profile 規則標明 `adds`／`refines`／`maps`，只能新增或加嚴核心；差異見[對照表](profiles/COMPARISON.md)。其他 Profile 與 [研究](research/README.zh-TW.md) 按需讀。所有 AI 僅可在授權任務分支準備 Draft PR，不直接推送正式分支。擁有者可親自合併，或於必要驗收及獨立審查後明確授權 AI 合併指定 PR；明確指出範圍的常設授權可省去逐一核准，其他保障仍依 C11、R05 執行。不推定授權。
 
 ## 執行前授權查核（選用研究 PAT-005）
 
@@ -113,7 +113,7 @@ The example builds fixed JSON artifacts and SHA-256 digests, then simulates base
 
 ## AI profiles
 
-Main is authoritative for all official guidance; unmerged content is not in effect. ChatGPT/Codex read [AGENTS.md](AGENTS.md) and apply the [Work profile](profiles/chatgpt-work/AGENTS.md) by default; Claude Code reads [CLAUDE.md](CLAUDE.md), which imports the [core](docs/CORE.en.md) and the [Claude profile](profiles/claude-code/CLAUDE.md). Plain chats told to read `AGENTS.md` first choose the profile for their own product (A02). Every profile rule is tagged `adds`/`refines`/`maps` and may only add to or tighten the core; see the [comparison](profiles/COMPARISON.md) and [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; direct formal-branch pushes are prohibited. The owner may merge personally or explicitly authorize AI to merge a specific PR after required acceptance and independent review; a standing authorization with explicitly stated scope may replace per-PR approval, while other safeguards still follow C11 and R05. No implied permission.
+Main is authoritative for all official guidance; unmerged content is not in effect. ChatGPT/Codex read [AGENTS.md](AGENTS.md) and apply the [Work profile](profiles/chatgpt-work/AGENTS.md) by default; Claude Code reads [CLAUDE.md](CLAUDE.md), which imports the [core](docs/CORE.en.md) and the [Claude profile](profiles/claude-code/CLAUDE.md). Plain chats and schedules told to read `AGENTS.md` first choose the profile for their own product (A02). Every profile rule is tagged `adds`/`refines`/`maps` and may only add to or tighten the core; see the [comparison](profiles/COMPARISON.md) and [registry](profiles/REGISTRY.json); consult other profiles and [research](research/README.en.md) on demand. AI prepares Draft PRs only on authorized task branches; direct formal-branch pushes are prohibited. The owner may merge personally or explicitly authorize AI to merge a specific PR after required acceptance and independent review; a standing authorization with explicitly stated scope may replace per-PR approval, while other safeguards still follow C11 and R05. No implied permission.
 
 ## Preflight authorization (optional research PAT-005)
 
